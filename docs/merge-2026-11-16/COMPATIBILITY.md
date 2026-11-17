@@ -81,3 +81,7 @@ painting is clipped to actual layout bounds. Details and validation limitations:
 [viewer tiling recovery](../changes/2026-11-17-image-tiling-recovery.md).
 
 See [VALIDATION.md](VALIDATION.md) for executed commands and [FEATURES.md](FEATURES.md) for branch coverage. Passing unit/widget tests and native compilation do not establish device lifecycle behavior. iOS/macOS signing and runtime, physical Android background/SAF flows, real LAN discovery/firewalls, clipboard receivers, and sustained memory-pressure/tiling gestures still require the documented device checks.
+
+## Saved-page bookmark layout follow-up
+
+The tab selector now keeps the saved-page bookmark on the query line, matching tab-manager rows. The query uses the remaining horizontal space instead of the bookmark occupying a separate line; source names remain below. Page restoration, fetching, grouped tabs and saved settings are unchanged. See [layout details](../changes/2026-11-17-tab-bookmark-layout.md).
