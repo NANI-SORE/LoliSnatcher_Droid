@@ -102,3 +102,14 @@ Normal ARM64 release verification also passed:
 ```
 
 The resulting `build/app/outputs/flutter-apk/app-release.apk` is 63,696,943 bytes, SHA-256 `171949904e0db16a4787a11e092ee0dde5874a5c1fd7b3fcd53f9b50db025ec7`. Checks of packaged DEX/AOT data found no recorder/profiler channels, classes or capture markers; local documentation/tool directories are absent from the APK. Existing Kotlin plugin migration warnings did not prevent compilation. This validates compilation and packaging, not physical-device performance.
+
+
+## November 17: Load anyway reveal regression
+
+`viewer_reveal_merge_test.dart` reproduces the real viewer control/rendering path while substituting only the image provider with an in-memory PNG. Both Blur and Hide-as-Blur failed before the fix: image loading completed, but the surrounding `ImageFiltered` stayed enabled. After notifying the viewer of the reveal-state change, both pass, preserve the raw filter evaluation and leave the next post blocked.
+
+The notification is committed on `image-tiling-optimisation`, which owns the reveal-state implementation; its original renderer has no filter-result blur layer. The regression test remains here because it exercises the combined filtering/offline/standalone viewer API. `filtering-rework` already notifies rebuilds in its own loader. Twelve focused tests passed (reveal, viewer filtering and tile recovery), and targeted Dart analysis is clean on both affected branches. Read-only review found no correctness issues. This follow-up did not rerun the full suite or build a new APK.
+
+```powershell
+.\.fvm\flutter_sdk\bin\flutter.bat test --no-pub test/integration/viewer_reveal_merge_test.dart test/viewer_filter_refresh_test.dart test/region_image_recovery_test.dart --reporter expanded
+```
