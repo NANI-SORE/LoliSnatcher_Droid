@@ -126,6 +126,7 @@ class TagFilterHandler {
   final List<VoidCallback> _optionListenerDisposers = [];
   final Map<TimedFilterOption, int> _manualOptionVersions = {};
   final Map<BooruHandler, int> _activeHandlers = Map.identity();
+  final Map<BooruHandler, ({int generation, Object token})> _globalRefilters = Map.identity();
   bool _applyingOptionTimers = false;
   StreamSubscription<List<Booru>>? _booruCatalogSubscription;
 
@@ -187,6 +188,7 @@ class TagFilterHandler {
     }
     _optionListenerDisposers.clear();
     _activeHandlers.clear();
+    _globalRefilters.clear();
     unawaited(_booruCatalogSubscription?.cancel());
     _booruCatalogSubscription = null;
     revision.dispose();
@@ -280,7 +282,21 @@ class TagFilterHandler {
   VoidCallback watchHandler(BooruHandler handler) {
     final alreadyWatching = _activeHandlers.containsKey(handler);
     _activeHandlers.update(handler, (count) => count + 1, ifAbsent: () => 1);
-    if (!alreadyWatching) _refilterLoadedTabs();
+    if (!alreadyWatching) {
+      // Opening a viewer must not re-filter unrelated saved tabs. A concurrent
+      // configuration refresh already includes every watched handler.
+      final generation = _refilterGeneration;
+      unawaited(
+        Future<void>.delayed(
+          Duration.zero,
+          () => _runRefilter(
+            generation,
+            forceRefresh: true,
+            watchedHandler: handler,
+          ),
+        ),
+      );
+    }
     return () {
       final count = _activeHandlers[handler];
       if (count == null) return;
@@ -700,22 +716,46 @@ class TagFilterHandler {
     });
   }
 
-  Future<void> _runRefilter(int generation, {required bool forceRefresh}) async {
+  Future<void> _runRefilter(
+    int generation, {
+    required bool forceRefresh,
+    BooruHandler? watchedHandler,
+  }) async {
     if (_disposed || _restoring) return;
-    final search = GetIt.instance.isRegistered<SearchHandler>() ? SearchHandler.instance : null;
+    final search = watchedHandler == null && GetIt.instance.isRegistered<SearchHandler>()
+        ? SearchHandler.instance
+        : null;
     bool shouldCancel() => _disposed || _restoring || generation != _refilterGeneration;
+    Set<BooruHandler>? tabHandlers;
+    Set<BooruHandler> currentTabHandlers() =>
+        tabHandlers ??= HashSet<BooruHandler>.identity()
+          ..addAll(search?.tabs.value.map((tab) => tab.booruHandler) ?? const <BooruHandler>[]);
+    // Invalidate synchronously so removals cancel the very next batch. Rebuild
+    // only after a structural change, rather than scanning all tabs per batch.
+    final stopListening = search?.tabs.addListener(() => tabHandlers = null);
     try {
-      final handlers = <BooruHandler>{..._activeHandlers.keys, ...?search?.tabs.map((tab) => tab.booruHandler)};
+      final handlers = watchedHandler != null
+          ? [watchedHandler]
+          : <BooruHandler>{..._activeHandlers.keys, ...currentTabHandlers()};
       for (final handler in handlers) {
         if (shouldCancel()) return;
-        bool isPresent() =>
-            _activeHandlers.containsKey(handler) ||
-            (search?.tabs.any((tab) => identical(tab.booruHandler, handler)) ?? false);
+        bool isPresent() => _activeHandlers.containsKey(handler) || currentTabHandlers().contains(handler);
         if (!isPresent()) continue;
-        await handler.refilterFetched(
-          forceRefresh: forceRefresh,
-          shouldCancel: () => shouldCancel() || !isPresent(),
-        );
+        // A short-lived viewer must not supersede a global tab refresh and
+        // then cancel both passes when it closes. Let the global owner finish.
+        if (watchedHandler != null && _globalRefilters[handler]?.generation == generation) continue;
+        final globalToken = watchedHandler == null ? Object() : null;
+        if (globalToken != null) _globalRefilters[handler] = (generation: generation, token: globalToken);
+        try {
+          await handler.refilterFetched(
+            forceRefresh: forceRefresh,
+            shouldCancel: () => shouldCancel() || !isPresent(),
+          );
+        } finally {
+          if (globalToken != null && identical(_globalRefilters[handler]?.token, globalToken)) {
+            _globalRefilters.remove(handler);
+          }
+        }
         await Future<void>.delayed(Duration.zero);
       }
     } catch (error, stackTrace) {
@@ -727,6 +767,8 @@ class TagFilterHandler {
           context: ErrorDescription('while refreshing loaded tabs'),
         ),
       );
+    } finally {
+      stopListening?.call();
     }
   }
 }
