@@ -73,4 +73,32 @@ Failures found and repaired during integration included numeric ID decoding, dou
 
 ## Repository state
 
-The integration branch is kept locally. All source branches remain at their recorded tips, and server-favourites is excluded. Unrelated untracked `.github/MANUAL_BUILD_SETUP.md`, `test_creds.txt`, and `translation_editor.html` are preserved. Temporary environment files/logs remain ignored; generated editor recommendations are removed. Repowise was refreshed before the final code-health check; its structural findings are review guidance, not test results.
+The initial integration preserved the recorded source tips. The November 17 follow-up advances `filtering-rework` and `image-tiling-optimisation` with the fixes below and merges them back into this branch. `settings-rework` is restored to `3a2d16aa`; the temporary diagnostics commit is removed. No changes were pushed by this work, and server-favourites remains excluded. Unrelated untracked `.github/MANUAL_BUILD_SETUP.md`, `test_creds.txt`, and `translation_editor.html` are preserved. Temporary environment files/logs remain ignored; generated editor recommendations are removed. Repowise was refreshed before the final code-health check; its structural findings are review guidance, not test results.
+
+
+## November 17: fixes returned to their owning branches
+
+- `filtering-rework`, `ce894102`: targeted viewer refresh, linear tab membership checks and cancellation ownership. Eight source-branch tests passed; targeted Dart analysis found no issues.
+- `image-tiling-optimisation`, `887c6363`: decoder reuse, retry continuity, clipping and relaxed encoded/admission limits. Eleven source-branch tests passed; targeted Dart analysis found no issues.
+- Integration merges `51f18445` and `53a6e8ef` retain backup-restore suspension, source-specific settings and request/error handling. All seven production files match the validated integration implementations. Nine filtering tests (including the restore-only case) and twenty image/lifecycle/integration tests passed; targeted Dart analysis found no issues.
+
+The source filtering checkout used its pinned Flutter 3.47.8 SDK. The tiling checkout's existing manifest requires Flutter 3.47.9 despite its older `.fvmrc`; its environment-only SDK link used 3.47.9. The combined checkout also used its current 3.47.9 SDK. No project SDK/configuration files or user-regenerated localization files were changed for these checks.
+
+Focused integration commands:
+
+```powershell
+.\.fvm\flutter_sdk\bin\flutter.bat test --no-pub test/viewer_filter_refresh_test.dart test/search_handler_booru_replacement_test.dart --reporter expanded
+.\.fvm\flutter_sdk\bin\flutter.bat test --no-pub test/region_image_recovery_test.dart test/image_memory_limits_test.dart test/image_cache_lifecycle_test.dart test/thumbnail_lifecycle_test.dart test/integration/image_memory_merge_test.dart --reporter expanded
+```
+
+Profiling/diagnostic entrypoints and native hooks are absent from the active app. Their sources, usage documentation and temporary integration patch are retained only in ignored local documentation. The previously tracked synthetic lifecycle probe is removed from this branch. No diagnostic tools, captures, credentials or APKs are included in these commits.
+
+The original full-suite and platform results above describe the November 16 integration, not a new full-suite run. Physical OnePlus recovery, sustained pressure and gesture behavior still require device confirmation. Compatibility details are in the committed [filtering](../changes/2026-11-17-viewer-filter-refresh.md) and [tiling](../changes/2026-11-17-image-tiling-recovery.md) change notes.
+
+Normal ARM64 release verification also passed:
+
+```powershell
+.\.fvm\flutter_sdk\bin\flutter.bat build apk --release --no-pub --target-platform android-arm64
+```
+
+The resulting `build/app/outputs/flutter-apk/app-release.apk` is 63,696,943 bytes, SHA-256 `171949904e0db16a4787a11e092ee0dde5874a5c1fd7b3fcd53f9b50db025ec7`. Checks of packaged DEX/AOT data found no recorder/profiler channels, classes or capture markers; local documentation/tool directories are absent from the APK. Existing Kotlin plugin migration warnings did not prevent compilation. This validates compilation and packaging, not physical-device performance.

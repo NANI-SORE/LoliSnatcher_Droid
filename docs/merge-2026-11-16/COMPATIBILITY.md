@@ -19,6 +19,7 @@ The November 16 compact tag-preview layout on develop is retained. Older preview
 
 - Hide/Blur/Mark rules, scopes, exclusions, metadata predicates, ordered precedence, temporary rule suspension, Hide-as-Blur, AI/marked/favourite/snatched timers, and diagnostics coexist with page-aware incremental filtering.
 - Duplicate server IDs are qualified by source. Full refilters yield and publish only a complete current generation. Selection and temporary restore exceptions use object identity rather than mutable item equality.
+- Opening a viewer refreshes only that handler instead of all saved tabs. Global rule/settings/catalog/expiry updates retain full filtering, with indexed tab membership and cancellation on removal. A viewer cannot supersede an active global refresh for the same handler and then discard it on close. Tab count, saved data, filtering rules and storage formats are unchanged. See [filter refresh compatibility and validation](../changes/2026-11-17-viewer-filter-refresh.md).
 - Manually restoring a rule-hidden item affects its display in that tab. The raw rule result and diagnostic matches remain available; unattended downloads still reject hidden/blurred items. Hidden-item previews can show a blurred placeholder and open the explicit viewer. Reveal state is invalidated when the relevant rule signature changes.
 - Hidden-item viewers retain saved filenames, source identity and tracked flags when cloning or refreshing a post. The compact preview observes filtered results and selection, retains drag selection, and exposes hidden items even after all results have been hidden.
 - Durable discovery snapshots the filter configuration. Headless evaluation requires that snapshot and evaluates expiration against the current clock without relying on UI timers. Missing snapshots block with `configurationChanged`; recapture through the foreground runtime provides a valid configuration.
@@ -62,5 +63,20 @@ The November 16 compact tag-preview layout on develop is retained. Older preview
 - The agent's localization generation failed on the existing SDK mismatch and was not retried, per project instructions. The user subsequently regenerated the files and confirmed that update. The regenerated output supersedes the interim manual English/Russian reconciliation and is included in the final analysis, test and build checks. Preset category text reuses localized download strings.
 
 ## Remaining validation boundaries
+
+### Viewer recovery follow-up, November 17
+
+Encoded images may now reach 256 MiB instead of 64 MiB; tracked retained and
+transient admission limits are 256/512 MiB instead of 128/256 MiB. The reusable
+Flutter cache remains 64 MiB, optional tile cache remains 32 MiB, and native tile
+output returns to 1024 pixels per side. Source-length-based accounting replaces
+maximum-file-size estimates for tile work. Existing dimension, texture, animation,
+AVIF, user preload and image-quality policies remain. No storage/settings migration.
+
+Transient region failures retry missing work while preserving source/pixels/zoom;
+the active accounted decoder can survive memory-pressure cooldown. Hidden retries
+pause, and native decoding remains serialized with one retained source. Tiled
+painting is clipped to actual layout bounds. Details and validation limitations:
+[viewer tiling recovery](../changes/2026-11-17-image-tiling-recovery.md).
 
 See [VALIDATION.md](VALIDATION.md) for executed commands and [FEATURES.md](FEATURES.md) for branch coverage. Passing unit/widget tests and native compilation do not establish device lifecycle behavior. iOS/macOS signing and runtime, physical Android background/SAF flows, real LAN discovery/firewalls, clipboard receivers, and sustained memory-pressure/tiling gestures still require the documented device checks.
