@@ -51,6 +51,7 @@ class DDControlPanel extends StatelessWidget {
                               ),
                               DDNavigationButtons(
                                 controller: controller,
+                                onSelectByQuery: controller.selectFetchedByQuery,
                                 toggleDrawer: toggleDrawer,
                               ),
                             ],

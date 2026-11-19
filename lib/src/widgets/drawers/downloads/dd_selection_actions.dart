@@ -5,6 +5,7 @@ import 'package:lolisnatcher/src/downloads/download_localizations.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_controller.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/hidden_items_page.dart';
+import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_action_label.dart';
 
 class DDSelectionActions extends StatelessWidget {
   const DDSelectionActions({required this.controller, required this.toggleDrawer, super.key});
@@ -12,8 +13,11 @@ class DDSelectionActions extends StatelessWidget {
   final VoidCallback toggleDrawer;
   @override
   Widget build(BuildContext context) => Obx(() {
-    final selected = controller.searchHandler.currentSelectedOrNull ?? [];
-    final tab = controller.searchHandler.currentTabOrNull;
+    final selected = controller.currentTabOrNull?.selected ?? [];
+    final favourites = selected.where((e) => e.isFavourite.value == true).length;
+    final notFavourites = selected.where((e) => e.isFavourite.value == false).length;
+    final saved = selected.where((e) => e.isSnatched.value == true).length;
+    final tab = controller.currentTabOrNull;
     if (selected.isEmpty) {
       if (tab == null || tab.allHiddenItems.isEmpty) return const SizedBox.shrink();
       return ListTile(
@@ -29,6 +33,7 @@ class DDSelectionActions extends StatelessWidget {
           Expanded(
             child: FilledButton.icon(
               onPressed: () => controller.onStartSnatching(context, false),
+              onLongPress: () => controller.onStartSnatching(context, true),
               icon: const Icon(Icons.download_outlined),
               label: Text(downloadText('downloadSelected', {'count': selected.length})),
             ),
@@ -51,23 +56,62 @@ class DDSelectionActions extends StatelessWidget {
                 case 'unmark':
                   await controller.removeSnatchedStatusFromSelected();
                 case 'clear':
-                  controller.searchHandler.currentTabOrNull?.selected.clear();
+                  controller.currentTabOrNull?.selected.clear();
               }
             },
             itemBuilder: (_) => [
               if (tab != null && tab.allHiddenItems.isNotEmpty)
-                PopupMenuItem(value: 'hidden', child: Text(context.loc.settings.downloads.hiddenItems)),
-              PopupMenuItem(value: 'again', child: Text(downloadText('redownload'))),
-              if (selected.any((e) => e.isFavourite.value != true))
-                PopupMenuItem(value: 'favourite', child: Text(context.loc.settings.downloads.favouriteSelected)),
-              if (selected.any((e) => e.isFavourite.value == true))
-                PopupMenuItem(value: 'unfavourite', child: Text(context.loc.settings.downloads.unfavouriteSelected)),
-              if (selected.any((e) => e.isSnatched.value == true))
+                PopupMenuItem(
+                  value: 'hidden',
+                  child: DDActionLabel(
+                    icon: Icons.visibility_off_outlined,
+                    label: context.loc.settings.downloads.hiddenItems,
+                    count: tab.allHiddenItems.length,
+                  ),
+                ),
+              PopupMenuItem(
+                value: 'again',
+                child: DDActionLabel(
+                  icon: Icons.download_outlined,
+                  label: downloadText('redownload'),
+                  count: selected.length,
+                ),
+              ),
+              if (notFavourites > 0)
+                PopupMenuItem(
+                  value: 'favourite',
+                  child: DDActionLabel(
+                    icon: Icons.favorite,
+                    label: context.loc.settings.downloads.favouriteSelected,
+                    count: notFavourites,
+                  ),
+                ),
+              if (favourites > 0)
+                PopupMenuItem(
+                  value: 'unfavourite',
+                  child: DDActionLabel(
+                    icon: Icons.heart_broken,
+                    label: context.loc.settings.downloads.unfavouriteSelected,
+                    count: favourites,
+                  ),
+                ),
+              if (saved > 0)
                 PopupMenuItem(
                   value: 'unmark',
-                  child: Text(context.loc.settings.downloads.removeSnatchedStatusFromSelected),
+                  child: DDActionLabel(
+                    icon: Icons.remove_done,
+                    label: context.loc.settings.downloads.removeSnatchedStatusFromSelected,
+                    count: saved,
+                  ),
                 ),
-              PopupMenuItem(value: 'clear', child: Text(context.loc.settings.downloads.clearSelected)),
+              PopupMenuItem(
+                value: 'clear',
+                child: DDActionLabel(
+                  icon: Icons.deselect,
+                  label: context.loc.settings.downloads.clearSelected,
+                  count: selected.length,
+                ),
+              ),
             ],
           ),
         ],
@@ -77,9 +121,10 @@ class DDSelectionActions extends StatelessWidget {
 }
 
 class DDNavigationButtons extends StatelessWidget {
-  const DDNavigationButtons({required this.controller, required this.toggleDrawer, super.key});
+  const DDNavigationButtons({required this.controller, required this.toggleDrawer, this.onSelectByQuery, super.key});
   final DownloadsDrawerController controller;
   final VoidCallback toggleDrawer;
+  final Future<bool> Function(BuildContext)? onSelectByQuery;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -94,11 +139,18 @@ class DDNavigationButtons extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         IconButton(
+          onLongPress: onSelectByQuery == null
+              ? null
+              : () async {
+                  if (await onSelectByQuery!(context)) toggleDrawer();
+                },
           tooltip: context.loc.selectAll,
           onPressed: () {
-            final tab = controller.searchHandler.currentTabOrNull;
-            final items = controller.searchHandler.currentFetchedOrNull;
-            if (tab != null && items != null) tab.selected.addAll(items.where((item) => !tab.selected.contains(item)));
+            final tab = controller.currentTabOrNull;
+            if (tab == null) return;
+            final items = tab.booruHandler.filteredFetched;
+            tab.selected.addAll(items.where((item) => !tab.selected.contains(item)));
+            toggleDrawer();
           },
           icon: const Icon(Icons.select_all),
         ),

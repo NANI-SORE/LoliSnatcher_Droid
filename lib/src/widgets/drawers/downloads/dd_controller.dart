@@ -959,28 +959,9 @@ class DownloadsDrawerController {
     required SearchTab tab,
     required bool newValue,
   }) async {
-    if (SX.snatchOnFavourite.value && newValue) {
-      await snatchHandler.queue(
-        items.where((e) => e.isSnatched.value != true).toList(),
-        tab.selectedBooru.value,
-        SX.snatchCooldown.value,
-        false,
-      );
-    }
-
-    for (final BooruItem item in items) {
-      item.isFavourite.value = newValue;
-      await settingsHandler.dbHandler.updateBooruItem(
-        item,
-        BooruUpdateMode.local,
-      );
-      tab.selected.remove(item);
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await Future.delayed(const Duration(milliseconds: 200));
-      tab.booruHandler.refilterAll();
-    });
+    // Preserve the tab's per-source save policy and merged-source provenance.
+    await tab.updateFavForMultipleItems(items, newValue: newValue);
+    tab.selected.removeWhere(items.contains);
   }
 
   void dispose() {
