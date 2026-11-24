@@ -11,6 +11,7 @@ import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:lolisnatcher/src/utils/tools.dart';
 import 'package:lolisnatcher/src/widgets/common/fading_edge_reorderable_listview.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
+import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_empty_state.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/hidden_item_viewer.dart';
 import 'package:lolisnatcher/src/widgets/thumbnail/thumbnail_build.dart';
 
@@ -359,12 +360,10 @@ class _SelectedPreviewListState extends State<_SelectedPreviewList> {
       if (_focusedMatch != null) _scrollToItem(visibleItems.indexOf(_focusedMatch!));
     }
     if (allSelected.isEmpty) {
-      return Center(
-        child: Text(context.loc.settings.downloads.noItemsSelected),
-      );
+      return DDEmptyState(message: context.loc.settings.downloads.noItemsSelected, compact: true);
     }
     if (visibleItems.isEmpty) {
-      return Center(child: Text(context.loc.preview.error.noResults));
+      return DDEmptyState(message: context.loc.preview.error.noResults, compact: true);
     }
 
     return FadingEdgeScrollView.from(
@@ -655,9 +654,7 @@ class _SelectedItemPreviewSheetState extends State<SelectedItemPreviewSheet> {
                       child: Obx(() {
                         final selected = [...tab.selected];
                         if (selected.isEmpty) {
-                          return Center(
-                            child: Text(context.loc.settings.downloads.noItemsSelected),
-                          );
+                          return DDEmptyState(message: context.loc.settings.downloads.noItemsSelected, compact: true);
                         }
 
                         final canGoPrevious = _currentIndex.value > 0;
