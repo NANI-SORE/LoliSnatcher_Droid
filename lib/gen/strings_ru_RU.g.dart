@@ -1145,14 +1145,14 @@ class _Translations$pageNavigation$ru_RU extends Translations$pageNavigation$en 
   @override
   String get requestDelay => TranslationOverrides.string(_root.$meta, 'pageNavigation.requestDelay', {}) ?? 'Задержка запросов (мс)';
   @override
-  String get invalidPage => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidPage', {}) ?? 'Введите номер от 1';
+  String get invalidPage => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidPage', {}) ?? 'Введи номер от 1';
   @override
   String get invalidDelay => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidDelay', {}) ?? 'От 100 до 10 000 мс';
   @override
   String get rememberTab => TranslationOverrides.string(_root.$meta, 'pageNavigation.rememberTab', {}) ?? 'Запоминать страницу вкладки';
   @override
   String get freshSearchToRemember =>
-      TranslationOverrides.string(_root.$meta, 'pageNavigation.freshSearchToRemember', {}) ?? 'Для сохранения начните новый поиск';
+      TranslationOverrides.string(_root.$meta, 'pageNavigation.freshSearchToRemember', {}) ?? 'Для сохранения начни новый поиск';
   @override
   String loadingPage({required int page}) =>
       TranslationOverrides.string(_root.$meta, 'pageNavigation.loadingPage', {'page': page}) ?? 'Загрузка страницы ${page}';
@@ -1162,9 +1162,9 @@ class _Translations$pageNavigation$ru_RU extends Translations$pageNavigation$en 
   @override
   String get stopLoading => TranslationOverrides.string(_root.$meta, 'pageNavigation.stopLoading', {}) ?? 'Остановить загрузку';
   @override
-  String get tabChanged => TranslationOverrides.string(_root.$meta, 'pageNavigation.tabChanged', {}) ?? 'Вкладка сменилась. Откройте окно заново.';
+  String get tabChanged => TranslationOverrides.string(_root.$meta, 'pageNavigation.tabChanged', {}) ?? 'Вкладка сменилась. Открой окно заново.';
   @override
-  String get retryFirst => TranslationOverrides.string(_root.$meta, 'pageNavigation.retryFirst', {}) ?? 'Сначала повторите неудачный запрос';
+  String get retryFirst => TranslationOverrides.string(_root.$meta, 'pageNavigation.retryFirst', {}) ?? 'Сначала повтори неудачный запрос';
   @override
   String get noVisiblePosts => TranslationOverrides.string(_root.$meta, 'pageNavigation.noVisiblePosts', {}) ?? 'На странице нет видимых постов';
   @override
@@ -2154,10 +2154,10 @@ class _Translations$downloadNotifications$ru_RU extends Translations$downloadNot
   String get attentionTitle => TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionTitle', {}) ?? 'Загрузки требуют внимания';
   @override
   String get completeBody =>
-      TranslationOverrides.string(_root.$meta, 'downloadNotifications.completeBody', {}) ?? 'Откройте загрузки, чтобы посмотреть результаты';
+      TranslationOverrides.string(_root.$meta, 'downloadNotifications.completeBody', {}) ?? 'Открой загрузки, чтобы посмотреть результаты';
   @override
   String get attentionBody =>
-      TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionBody', {}) ?? 'Откройте загрузки, чтобы устранить проблему';
+      TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionBody', {}) ?? 'Открой загрузки, чтобы устранить проблему';
   @override
   String get discoveryTitle => TranslationOverrides.string(_root.$meta, 'downloadNotifications.discoveryTitle', {}) ?? 'Поиск файлов';
   @override
@@ -2610,7 +2610,7 @@ class _Translations$settings$booru$ru_RU extends Translations$settings$booru$en 
   String get cantDeleteThisBooru => TranslationOverrides.string(_root.$meta, 'settings.booru.cantDeleteThisBooru', {}) ?? 'Нельзя удалить этот сайт!';
   @override
   String get removeRelatedTabsFirst =>
-      TranslationOverrides.string(_root.$meta, 'settings.booru.removeRelatedTabsFirst', {}) ?? 'Сначала удалите связанные вкладки';
+      TranslationOverrides.string(_root.$meta, 'settings.booru.removeRelatedTabsFirst', {}) ?? 'Сначала удали связанные вкладки';
   @override
   String get sourceLimitNotice =>
       TranslationOverrides.string(_root.$meta, 'settings.booru.sourceLimitNotice', {}) ??
@@ -4697,8 +4697,7 @@ class _Translations$settings$itemFilters$ru_RU extends Translations$settings$ite
       'Используй * внутри тегов для подстановки любого числа символов.';
   @override
   String get queryHelpMetadata =>
-      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.queryHelpMetadata', {}) ??
-      'Используйте score:>=10, rating:explicit или user:ИМЯ.';
+      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.queryHelpMetadata', {}) ?? 'Используй score:>=10, rating:explicit или user:ИМЯ.';
   @override
   String get queryHelpQuotes =>
       TranslationOverrides.string(_root.$meta, 'settings.itemFilters.queryHelpQuotes', {}) ?? 'Теги с пробелами вноси в кавычки.';
@@ -4722,11 +4721,11 @@ class _Translations$settings$itemFilters$ru_RU extends Translations$settings$ite
   String get invalidQuery => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.invalidQuery', {}) ?? 'Недопустимый запрос';
   @override
   String get saveError =>
-      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.saveError', {}) ?? 'Не удалось сохранить фильтры. Повторите попытку.';
+      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.saveError', {}) ?? 'Не удалось сохранить фильтры. Повтори попытку.';
   @override
   String get recoveryNotice =>
       TranslationOverrides.string(_root.$meta, 'settings.itemFilters.recoveryNotice', {}) ??
-      'Данные фильтров повреждены или запись прервана. Проверьте правила.';
+      'Данные фильтров повреждены или запись прервана. Проверь правила.';
   @override
   String get missingSource => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.missingSource', {}) ?? 'Источник не найден';
   @override
@@ -4738,7 +4737,7 @@ class _Translations$settings$itemFilters$ru_RU extends Translations$settings$ite
   @override
   String get showMarkerInGridHelp =>
       TranslationOverrides.string(_root.$meta, 'settings.itemFilters.showMarkerInGridHelp', {}) ??
-      'Отключите, чтобы использовать фильтр как категорию без значка на миниатюрах предпросмотра.';
+      'Отключи, чтобы использовать фильтр как категорию без значка на миниатюрах предпросмотра.';
   @override
   String get icons => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.icons', {}) ?? 'Значки';
   @override
@@ -4819,7 +4818,7 @@ class _Translations$settings$itemFilters$ru_RU extends Translations$settings$ite
   String get invertSelection => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.invertSelection', {}) ?? 'Инвертировать';
   @override
   String get selectAtLeastOneBooru =>
-      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.selectAtLeastOneBooru', {}) ?? 'Перед сохранением выберите хотя бы один сайт.';
+      TranslationOverrides.string(_root.$meta, 'settings.itemFilters.selectAtLeastOneBooru', {}) ?? 'Перед сохранением выбери хотя бы один сайт.';
   @override
   String get excludedBoorus => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.excludedBoorus', {}) ?? 'Исключённые сайты';
   @override
@@ -5154,7 +5153,7 @@ class _Translations$settings$about$ru_RU extends Translations$settings$about$en 
   @override
   String get appDescription =>
       TranslationOverrides.string(_root.$meta, 'settings.about.appDescription', {}) ??
-      'LoliSnatcher - это открытое программное обеспечение, распространяемое по лицензии GPLv3. Исходный код доступен на GitHub. Пожалуйста, сообщайте о любых проблемах или просьбах в разделе issues репозитория.';
+      'LoliSnatcher - это открытое программное обеспечение, распространяемое по лицензии GPLv3. Исходный код доступен на GitHub. Пожалуйста, сообщай о любых проблемах или просьбах в разделе issues репозитория.';
   @override
   String get appOnGitHub => TranslationOverrides.string(_root.$meta, 'settings.about.appOnGitHub', {}) ?? 'LoliSnatcher на Github';
   @override
@@ -5164,7 +5163,7 @@ class _Translations$settings$about$ru_RU extends Translations$settings$about$en 
   @override
   String get logoArtistThanks =>
       TranslationOverrides.string(_root.$meta, 'settings.about.logoArtistThanks', {}) ??
-      'Большая благодарность Showers-U за разрешение на использование их работы для лого приложения. Пожалуйста, зацените их работы на Pixiv';
+      'Большая благодарность Showers-U за разрешение на использование их работы для лого приложения. Пожалуйста, зацени их работы на Pixiv';
   @override
   String get developers => TranslationOverrides.string(_root.$meta, 'settings.about.developers', {}) ?? 'Разработчики';
   @override
@@ -6642,7 +6641,7 @@ extension on TranslationsRuRu {
           'settings.booru.cantDeleteThisBooru' =>
             TranslationOverrides.string(_root.$meta, 'settings.booru.cantDeleteThisBooru', {}) ?? 'Нельзя удалить этот сайт!',
           'settings.booru.removeRelatedTabsFirst' =>
-            TranslationOverrides.string(_root.$meta, 'settings.booru.removeRelatedTabsFirst', {}) ?? 'Сначала удалите связанные вкладки',
+            TranslationOverrides.string(_root.$meta, 'settings.booru.removeRelatedTabsFirst', {}) ?? 'Сначала удали связанные вкладки',
           'settings.booru.sourceLimitNotice' => TranslationOverrides.string(_root.$meta, 'settings.booru.sourceLimitNotice', {}) ?? 'Некоторые действия при настройке сайтов могут зависеть от параметров совместимости ниже. Содержимое размещается и предоставляется внешними сайтами и не контролируется приложением.',
           'settings.booru.advanced' => TranslationOverrides.string(_root.$meta, 'settings.booru.advanced', {}) ?? 'Расширенные настройки',
           'settings.booru.expandedSourceCompatibility' =>
@@ -8205,7 +8204,7 @@ extension on TranslationsRuRu {
                 'Используй * внутри тегов для подстановки любого числа символов.',
           'settings.itemFilters.queryHelpMetadata' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.queryHelpMetadata', {}) ??
-                'Используйте score:>=10, rating:explicit или user:ИМЯ.',
+                'Используй score:>=10, rating:explicit или user:ИМЯ.',
           'settings.itemFilters.queryHelpQuotes' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.queryHelpQuotes', {}) ?? 'Теги с пробелами вноси в кавычки.',
           'settings.itemFilters.effect' => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.effect', {}) ?? 'Действие',
@@ -8219,10 +8218,10 @@ extension on TranslationsRuRu {
           'settings.itemFilters.invalidQuery' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.invalidQuery', {}) ?? 'Недопустимый запрос',
           'settings.itemFilters.saveError' =>
-            TranslationOverrides.string(_root.$meta, 'settings.itemFilters.saveError', {}) ?? 'Не удалось сохранить фильтры. Повторите попытку.',
+            TranslationOverrides.string(_root.$meta, 'settings.itemFilters.saveError', {}) ?? 'Не удалось сохранить фильтры. Повтори попытку.',
           'settings.itemFilters.recoveryNotice' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.recoveryNotice', {}) ??
-                'Данные фильтров повреждены или запись прервана. Проверьте правила.',
+                'Данные фильтров повреждены или запись прервана. Проверь правила.',
           'settings.itemFilters.missingSource' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.missingSource', {}) ?? 'Источник не найден',
           'settings.itemFilters.customMarker' =>
@@ -8232,7 +8231,7 @@ extension on TranslationsRuRu {
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.showMarkerInGrid', {}) ?? 'Показывать метку в сетке',
           'settings.itemFilters.showMarkerInGridHelp' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.showMarkerInGridHelp', {}) ??
-                'Отключите, чтобы использовать фильтр как категорию без значка на миниатюрах предпросмотра.',
+                'Отключи, чтобы использовать фильтр как категорию без значка на миниатюрах предпросмотра.',
           'settings.itemFilters.icons' => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.icons', {}) ?? 'Значки',
           'settings.itemFilters.popularEmojis' => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.popularEmojis', {}) ?? 'Эмодзи',
           'settings.itemFilters.symbol' => TranslationOverrides.string(_root.$meta, 'settings.itemFilters.symbol', {}) ?? 'Символ',
@@ -8299,7 +8298,7 @@ extension on TranslationsRuRu {
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.invertSelection', {}) ?? 'Инвертировать',
           'settings.itemFilters.selectAtLeastOneBooru' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.selectAtLeastOneBooru', {}) ??
-                'Перед сохранением выберите хотя бы один сайт.',
+                'Перед сохранением выбери хотя бы один сайт.',
           'settings.itemFilters.excludedBoorus' =>
             TranslationOverrides.string(_root.$meta, 'settings.itemFilters.excludedBoorus', {}) ?? 'Исключённые сайты',
           'settings.itemFilters.noExcludedBoorus' =>
@@ -8569,11 +8568,13 @@ extension on TranslationsRuRu {
           'settings.sync.startReceiverServer' =>
             TranslationOverrides.string(_root.$meta, 'settings.sync.startReceiverServer', {}) ?? 'Запустить сервер получателя',
           'settings.about.title' => TranslationOverrides.string(_root.$meta, 'settings.about.title', {}) ?? 'О приложении',
-          'settings.about.appDescription' => TranslationOverrides.string(_root.$meta, 'settings.about.appDescription', {}) ?? 'LoliSnatcher - это открытое программное обеспечение, распространяемое по лицензии GPLv3. Исходный код доступен на GitHub. Пожалуйста, сообщайте о любых проблемах или просьбах в разделе issues репозитория.',
+          'settings.about.appDescription' => TranslationOverrides.string(_root.$meta, 'settings.about.appDescription', {}) ?? 'LoliSnatcher - это открытое программное обеспечение, распространяемое по лицензии GPLv3. Исходный код доступен на GitHub. Пожалуйста, сообщай о любых проблемах или просьбах в разделе issues репозитория.',
           'settings.about.appOnGitHub' => TranslationOverrides.string(_root.$meta, 'settings.about.appOnGitHub', {}) ?? 'LoliSnatcher на Github',
           'settings.about.contact' => TranslationOverrides.string(_root.$meta, 'settings.about.contact', {}) ?? 'Связаться',
           'settings.about.emailCopied' => TranslationOverrides.string(_root.$meta, 'settings.about.emailCopied', {}) ?? 'Email скопирован',
-          'settings.about.logoArtistThanks' => TranslationOverrides.string(_root.$meta, 'settings.about.logoArtistThanks', {}) ?? 'Большая благодарность Showers-U за разрешение на использование их работы для лого приложения. Пожалуйста, зацените их работы на Pixiv',
+          'settings.about.logoArtistThanks' =>
+            TranslationOverrides.string(_root.$meta, 'settings.about.logoArtistThanks', {}) ??
+                'Большая благодарность Showers-U за разрешение на использование их работы для лого приложения. Пожалуйста, зацени их работы на Pixiv',
           'settings.about.developers' => TranslationOverrides.string(_root.$meta, 'settings.about.developers', {}) ?? 'Разработчики',
           'settings.about.localizers' => TranslationOverrides.string(_root.$meta, 'settings.about.localizers', {}) ?? 'Переводчики',
           'settings.about.releases' => TranslationOverrides.string(_root.$meta, 'settings.about.releases', {}) ?? 'Релизы',
@@ -8742,11 +8743,11 @@ extension on TranslationsRuRu {
           'pageNavigation.showWhenReady' =>
             TranslationOverrides.string(_root.$meta, 'pageNavigation.showWhenReady', {}) ?? 'Показать целевую страницу',
           'pageNavigation.requestDelay' => TranslationOverrides.string(_root.$meta, 'pageNavigation.requestDelay', {}) ?? 'Задержка запросов (мс)',
-          'pageNavigation.invalidPage' => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidPage', {}) ?? 'Введите номер от 1',
+          'pageNavigation.invalidPage' => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidPage', {}) ?? 'Введи номер от 1',
           'pageNavigation.invalidDelay' => TranslationOverrides.string(_root.$meta, 'pageNavigation.invalidDelay', {}) ?? 'От 100 до 10 000 мс',
           'pageNavigation.rememberTab' => TranslationOverrides.string(_root.$meta, 'pageNavigation.rememberTab', {}) ?? 'Запоминать страницу вкладки',
           'pageNavigation.freshSearchToRemember' =>
-            TranslationOverrides.string(_root.$meta, 'pageNavigation.freshSearchToRemember', {}) ?? 'Для сохранения начните новый поиск',
+            TranslationOverrides.string(_root.$meta, 'pageNavigation.freshSearchToRemember', {}) ?? 'Для сохранения начни новый поиск',
           'pageNavigation.loadingPage' => ({
             required int page,
           }) => TranslationOverrides.string(_root.$meta, 'pageNavigation.loadingPage', {'page': page}) ?? 'Загрузка страницы ${page}',
@@ -8756,9 +8757,9 @@ extension on TranslationsRuRu {
                 'Загрузка ${page} → ${target}',
           'pageNavigation.stopLoading' => TranslationOverrides.string(_root.$meta, 'pageNavigation.stopLoading', {}) ?? 'Остановить загрузку',
           'pageNavigation.tabChanged' =>
-            TranslationOverrides.string(_root.$meta, 'pageNavigation.tabChanged', {}) ?? 'Вкладка сменилась. Откройте окно заново.',
+            TranslationOverrides.string(_root.$meta, 'pageNavigation.tabChanged', {}) ?? 'Вкладка сменилась. Открой окно заново.',
           'pageNavigation.retryFirst' =>
-            TranslationOverrides.string(_root.$meta, 'pageNavigation.retryFirst', {}) ?? 'Сначала повторите неудачный запрос',
+            TranslationOverrides.string(_root.$meta, 'pageNavigation.retryFirst', {}) ?? 'Сначала повтори неудачный запрос',
           'pageNavigation.noVisiblePosts' =>
             TranslationOverrides.string(_root.$meta, 'pageNavigation.noVisiblePosts', {}) ?? 'На странице нет видимых постов',
           'pageNavigation.showingNearbyPage' =>
@@ -9415,9 +9416,9 @@ extension on TranslationsRuRu {
           'downloadNotifications.attentionTitle' =>
             TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionTitle', {}) ?? 'Загрузки требуют внимания',
           'downloadNotifications.completeBody' =>
-            TranslationOverrides.string(_root.$meta, 'downloadNotifications.completeBody', {}) ?? 'Откройте загрузки, чтобы посмотреть результаты',
+            TranslationOverrides.string(_root.$meta, 'downloadNotifications.completeBody', {}) ?? 'Открой загрузки, чтобы посмотреть результаты',
           'downloadNotifications.attentionBody' =>
-            TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionBody', {}) ?? 'Откройте загрузки, чтобы устранить проблему',
+            TranslationOverrides.string(_root.$meta, 'downloadNotifications.attentionBody', {}) ?? 'Открой загрузки, чтобы устранить проблему',
           'downloadNotifications.discoveryTitle' =>
             TranslationOverrides.string(_root.$meta, 'downloadNotifications.discoveryTitle', {}) ?? 'Поиск файлов',
           'downloadNotifications.discoveryBody' =>
