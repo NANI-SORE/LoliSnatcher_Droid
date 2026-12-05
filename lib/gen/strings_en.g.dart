@@ -3818,6 +3818,15 @@ class Translations$settings$performance$en {
   String get openPerformanceSettings =>
       TranslationOverrides.string(_root.$meta, 'settings.performance.openPerformanceSettings', {}) ?? 'Open Performance settings';
 
+  /// en: 'Use system refresh rate'
+  String get useSystemRefreshRate =>
+      TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRate', {}) ?? 'Use system refresh rate';
+
+  /// en: 'Let Android and external refresh-rate tools control the display. When off, the app requests the highest available refresh rate.'
+  String get useSystemRefreshRateSubtitle =>
+      TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRateSubtitle', {}) ??
+      'Let Android and external refresh-rate tools control the display. When off, the app requests the highest available refresh rate.';
+
   /// en: 'Low performance mode'
   String get lowPerformanceMode => TranslationOverrides.string(_root.$meta, 'settings.performance.lowPerformanceMode', {}) ?? 'Low performance mode';
 
@@ -6484,6 +6493,11 @@ extension on Translations {
                 'Would you like to open Performance settings? Changing these options may help prevent similar crashes.',
           'settings.performance.openPerformanceSettings' =>
             TranslationOverrides.string(_root.$meta, 'settings.performance.openPerformanceSettings', {}) ?? 'Open Performance settings',
+          'settings.performance.useSystemRefreshRate' =>
+            TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRate', {}) ?? 'Use system refresh rate',
+          'settings.performance.useSystemRefreshRateSubtitle' =>
+            TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRateSubtitle', {}) ??
+                'Let Android and external refresh-rate tools control the display. When off, the app requests the highest available refresh rate.',
           'settings.performance.lowPerformanceMode' =>
             TranslationOverrides.string(_root.$meta, 'settings.performance.lowPerformanceMode', {}) ?? 'Low performance mode',
           'settings.performance.lowPerformanceModeSubtitle' =>

@@ -329,32 +329,65 @@ class DebuggingWidgets extends StatefulWidget {
 
 class _DebuggingWidgetsState extends State<DebuggingWidgets> with WidgetsBindingObserver {
   final ValueNotifier<int> maxFps = ValueNotifier(60);
+  late final ValueNotifier<bool> useSystemRefreshRate = SX.useSystemRefreshRate.state.effectiveNotifier;
+  Future<void> refreshRateUpdate = Future<void>.value();
 
   @override
   void initState() {
     super.initState();
 
+    useSystemRefreshRate.addListener(setMaxFPS);
     setMaxFPS();
     getDeviceInfo();
   }
 
-  Future<void> setMaxFPS() async {
-    // enable higher refresh rate
-    // TODO make this a setting?
-    // TODO make it work on ios, desktop?
-    // Currently there is no official support on these platforms, see:
-    // https://github.com/flutter/flutter/issues/49757
-    // https://github.com/flutter/flutter/issues/90675
+  @override
+  void dispose() {
+    useSystemRefreshRate.removeListener(setMaxFPS);
+    maxFps.dispose();
+    super.dispose();
+  }
 
-    if (Platform.isAndroid) {
-      await FlutterDisplayMode.setHighRefreshRate();
-      final DisplayMode currentMode = await FlutterDisplayMode.active;
+  void setMaxFPS() {
+    // Serialize changes so a pending high-rate request cannot overwrite a
+    // newer switch to system control.
+    refreshRateUpdate = refreshRateUpdate.then((_) async {
+      if (!mounted || !Platform.isAndroid) return;
 
-      if (currentMode.refreshRate > maxFps.value) {
-        maxFps.value = currentMode.refreshRate.round();
+      try {
+        final systemControlled = useSystemRefreshRate.value;
+        final before = await FlutterDisplayMode.active;
+        if (!mounted) return;
+
+        if (systemControlled) {
+          // Clear our preferredDisplayModeId so vendor tools can choose a mode
+          // beyond those exposed to the app, such as OnePlus's 165 Hz mode.
+          await FlutterDisplayMode.setPreferredMode(DisplayMode.auto);
+        } else {
+          await FlutterDisplayMode.setHighRefreshRate();
+        }
+
+        final currentMode = await FlutterDisplayMode.active;
+        final preferredMode = await FlutterDisplayMode.preferred;
+        final supportedModes = await FlutterDisplayMode.supported;
+        if (!mounted) return;
+
+        if (currentMode.refreshRate > maxFps.value) {
+          maxFps.value = currentMode.refreshRate.round();
+        }
+        // Switching modes is asynchronous; this snapshot is not confirmation
+        // that the display has already reached the requested refresh rate.
+        Logger.Inst().log(
+          'Display mode: systemControlled=$systemControlled, before=$before, '
+              'preferred=$preferredMode, activeSnapshot=$currentMode, supported=$supportedModes',
+          'MainApp',
+          'setMaxFPS',
+          null,
+        );
+      } catch (e, s) {
+        Logger.Inst().log(e, 'MainApp', 'setMaxFPS', LogTypes.exception, s: s);
       }
-      Logger.Inst().log('Set max fps to ${maxFps.value}', 'MainApp', 'setMaxFPS', null);
-    }
+    });
   }
 
   Future<void> getDeviceInfo() async {

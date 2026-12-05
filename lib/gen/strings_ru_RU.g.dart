@@ -3069,6 +3069,13 @@ class _Translations$settings$performance$ru_RU extends Translations$settings$per
   String get openPerformanceSettings =>
       TranslationOverrides.string(_root.$meta, 'settings.performance.openPerformanceSettings', {}) ?? 'Открыть настройки производительности';
   @override
+  String get useSystemRefreshRate =>
+      TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRate', {}) ?? 'Использовать системную частоту обновления';
+  @override
+  String get useSystemRefreshRateSubtitle =>
+      TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRateSubtitle', {}) ??
+      'Позволяет Android и сторонним приложениям управлять частотой обновления экрана. Если выключено, приложение запрашивает максимальную доступную частоту.';
+  @override
   String get lowPerformanceMode =>
       TranslationOverrides.string(_root.$meta, 'settings.performance.lowPerformanceMode', {}) ?? 'Режим низкой производительности';
   @override
@@ -5529,6 +5536,10 @@ extension on TranslationsRuRu {
                 'Открыть настройки производительности? Некоторые значения могут помочь избежать подобных вылетов.',
           'settings.performance.openPerformanceSettings' =>
             TranslationOverrides.string(_root.$meta, 'settings.performance.openPerformanceSettings', {}) ?? 'Открыть настройки производительности',
+          'settings.performance.useSystemRefreshRate' =>
+            TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRate', {}) ?? 'Использовать системную частоту обновления',
+          'settings.performance.useSystemRefreshRateSubtitle' =>
+            TranslationOverrides.string(_root.$meta, 'settings.performance.useSystemRefreshRateSubtitle', {}) ?? 'Позволяет Android и сторонним приложениям управлять частотой обновления экрана. Если выключено, приложение запрашивает максимальную доступную частоту.',
           'settings.performance.lowPerformanceMode' =>
             TranslationOverrides.string(_root.$meta, 'settings.performance.lowPerformanceMode', {}) ?? 'Режим низкой производительности',
           'settings.performance.lowPerformanceModeSubtitle' =>

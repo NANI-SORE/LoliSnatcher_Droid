@@ -134,6 +134,7 @@ enum SettingKey {
   limit,
   loadingGif,
   wakeLockEnabled,
+  useSystemRefreshRate,
   downloadNotifications,
   snatchOnFavourite,
   favouriteOnSnatch,
@@ -321,6 +322,7 @@ abstract class SX {
   static const limit = TypedKey<int>(SettingKey.limit);
   static const loadingGif = TypedKey<bool>(SettingKey.loadingGif);
   static const wakeLockEnabled = TypedKey<bool>(SettingKey.wakeLockEnabled);
+  static const useSystemRefreshRate = TypedKey<bool>(SettingKey.useSystemRefreshRate);
   static const downloadNotifications = TypedKey<bool>(SettingKey.downloadNotifications);
   static const snatchOnFavourite = TypedKey<bool>(SettingKey.snatchOnFavourite);
   static const favouriteOnSnatch = TypedKey<bool>(SettingKey.favouriteOnSnatch);

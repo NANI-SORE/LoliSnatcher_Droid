@@ -1904,6 +1904,21 @@ void registerAllSettings() {
 
   registry.register(
     boolSetting(
+      key: .useSystemRefreshRate,
+      getDefaultValue: () => false,
+      categories: [SettingCategory.performance],
+      subcategories: [SettingSubcategory.devicePerformance],
+      isDeviceSpecific: true,
+      visibleWhen: () => Platform.isAndroid,
+      localization: SettingLocalization(
+        title: (ctx) => ctx.loc.settings.performance.useSystemRefreshRate,
+        subtitle: (ctx) => ctx.loc.settings.performance.useSystemRefreshRateSubtitle,
+      ),
+    ),
+  );
+
+  registry.register(
+    boolSetting(
       key: .disableVibration,
       getDefaultValue: () => false,
       categories: [SettingCategory.interface],
