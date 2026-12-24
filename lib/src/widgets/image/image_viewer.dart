@@ -1151,7 +1151,11 @@ class ImageViewerState extends State<ImageViewer> {
                                               viewerHandler?.setLoaded(widget.key, true);
                                             },
                                             onError: (error) {
-                                              if (_isCurrentLoad(loadGeneration)) {
+                                              if (!_isCurrentLoad(loadGeneration)) return;
+                                              if (error is ImageMemoryException && error.isTransient) {
+                                                // Region retries already exhausted their backoff.
+                                                stopLoading(reason: .error, details: error.reason);
+                                              } else {
                                                 _handleProviderError(error, loadGeneration);
                                               }
                                             },

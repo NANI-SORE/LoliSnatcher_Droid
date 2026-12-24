@@ -167,6 +167,8 @@ class _RegionImageViewState extends State<RegionImageView> {
   bool _failed = false;
   Timer? _tileRetry;
   Timer? _overviewRetry;
+  // Backoff totals over one pressure cooldown before an explicit retry.
+  static const int _maxTransientRetries = 20;
   int _tileFailures = 0;
   int _overviewFailures = 0;
   bool? _coverageComplete;
@@ -241,7 +243,11 @@ class _RegionImageViewState extends State<RegionImageView> {
       if (!mounted || _lifetime.isCancelled) return;
       if (error is ImageMemoryException && error.isTransient) {
         if (widget.isViewed) {
-          _overviewRetry = Timer(_retryDelay(++_overviewFailures), () {
+          if (++_overviewFailures > _maxTransientRetries) {
+            _fail(error);
+            return;
+          }
+          _overviewRetry = Timer(_retryDelay(_overviewFailures), () {
             _overviewRetry = null;
             if (mounted && widget.isViewed && !_failed) unawaited(_loadOverview());
           });
@@ -562,7 +568,11 @@ class _RegionImageViewState extends State<RegionImageView> {
           if (error is ImageMemoryException && error.isTransient) {
             // Keep the source, zoom and existing pixels while other owners
             // release memory. Retrying the entire viewer discards all progress.
-            _tileRetry = Timer(_retryDelay(++_tileFailures), () {
+            if (++_tileFailures > _maxTransientRetries) {
+              _fail(error);
+              break;
+            }
+            _tileRetry = Timer(_retryDelay(_tileFailures), () {
               _tileRetry = null;
               if (mounted && widget.isViewed && !_failed) unawaited(_loadTiles());
             });
