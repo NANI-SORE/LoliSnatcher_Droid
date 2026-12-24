@@ -659,14 +659,17 @@ class _BooruEditState extends State<BooruEdit> with SingleTickerProviderStateMix
     try {
       for (var i = 0; i < tabs.length; i++) {
         final tab = tabs[i];
-        final selected = tab.selectedBooru.value;
-        final matchesEditedBooru =
+        bool matches(Booru source) =>
             !isAdding &&
-            (identical(selected, widget.booru) ||
-                (selected.name == widget.booru.name && selected.baseURL == widget.booru.baseURL));
-        final matchesAddedBooru = isAdding && selected.type == newBooru.type && selected.baseURL == newBooru.baseURL;
-        if (matchesEditedBooru || matchesAddedBooru) {
-          tab.selectedBooru.value = newBooru;
+            (identical(source, widget.booru) ||
+                (source.name == widget.booru.name && source.baseURL == widget.booru.baseURL));
+        if (matches(tab.selectedBooru.value)) tab.selectedBooru.value = newBooru;
+        final secondary = tab.secondaryBoorus.value;
+        if (secondary != null && secondary.any(matches)) {
+          tab.secondaryBoorus.value = [
+            for (final source in secondary)
+              if (matches(source)) newBooru else source,
+          ];
         }
 
         // GetX queues observer microtasks for each update. Drain them in
@@ -679,6 +682,7 @@ class _BooruEditState extends State<BooruEdit> with SingleTickerProviderStateMix
       // A backup during synchronization could contain partially renamed tabs.
       searchHandler.canBackup.value = couldBackup;
     }
+    if (couldBackup && !isAdding) await searchHandler.backupTabs();
 
     unawaited(
       Future.delayed(const Duration(seconds: 1)).then((_) {

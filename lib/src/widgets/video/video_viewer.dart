@@ -110,7 +110,7 @@ class VideoViewerState extends State<VideoViewer> {
 
     unawaited(getSize(loadGeneration: loadGeneration));
 
-    if (!SX.mediaCache.value) {
+    if (!SX.mediaCache.valueForBooru(widget.booru.name)) {
       // Media caching disabled - don't cache videos
       unawaited(initPlayer(loadGeneration: loadGeneration));
       return;
@@ -171,7 +171,7 @@ class VideoViewerState extends State<VideoViewer> {
           updateState();
         }
       },
-      cacheEnabled: SX.mediaCache.value,
+      cacheEnabled: SX.mediaCache.valueForBooru(widget.booru.name),
       cacheFolder: 'media',
       fileNameExtras: widget.booruItem.fileNameExtras,
     );
@@ -208,7 +208,7 @@ class VideoViewerState extends State<VideoViewer> {
     total.value = size;
     // TODO find a way to stop loading based on size when caching is enabled
 
-    final preloadSizeLimit = SX.preloadSizeLimit.value;
+    final preloadSizeLimit = SX.preloadSizeLimit.valueForBooru(widget.booru.name);
     final int? maxSize = preloadSizeLimit == 0 ? null : Tools.gibibytesToBytes(preloadSizeLimit);
     // print('onSize: $size $maxSize ${size > maxSize}');
     if (size == 0) {
@@ -1065,7 +1065,9 @@ class VideoViewerState extends State<VideoViewer> {
                 builder: (context, _) {
                   return MediaLoading(
                     item: widget.booruItem,
-                    hasProgress: SX.mediaCache.value && (forceCache.value || !SX.videoCacheMode.value.isStream),
+                    hasProgress:
+                        SX.mediaCache.valueForBooru(widget.booru.name) &&
+                        (forceCache.value || !SX.videoCacheMode.value.isStream),
                     isFromCache: isFromCache.value,
                     isDone: isVideoInited,
                     isTooBig: blockPreloadState.isTooBig,
