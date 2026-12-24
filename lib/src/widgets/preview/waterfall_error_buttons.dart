@@ -38,7 +38,7 @@ class _WaterfallErrorButtonsState extends State<WaterfallErrorButtons> {
   void initState() {
     super.initState();
 
-    startTimer();
+    if (searchHandler.isLoading.value) startTimer();
     searchHandler.isLoading.addListener(loadingListener);
   }
 
@@ -80,12 +80,6 @@ class _WaterfallErrorButtonsState extends State<WaterfallErrorButtons> {
     }
   }
 
-  void restartTimerRetrySearch() {
-    stopTimer();
-    startTimer();
-    retrySearch();
-  }
-
   void toggleCollapsed() {
     isCollapsed = !isCollapsed;
     updateState();
@@ -111,10 +105,18 @@ class _WaterfallErrorButtonsState extends State<WaterfallErrorButtons> {
 
       String title = '', subtitle = '';
       Widget icon = const Icon(Icons.refresh);
-      VoidCallback onTap = retrySearch;
+      VoidCallback? onTap = retrySearch;
       bool showSubtitle = true;
       bool htmlSubtitle = false;
-      if (isLastPage) {
+      final allHidden = isEmpty && !isLoading && !hasError && tab.booruHandler.fetched.isNotEmpty;
+      if (allHidden) {
+        title = '${context.loc.media.loading.stopReasons.hiddenByFilters} ${tab.booruHandler.fetched.length}';
+        subtitle = isLastPage
+            ? context.loc.preview.error.reachedEnd
+            : MaterialLocalizations.of(context).nextPageTooltip;
+        icon = Icon(isLastPage ? Icons.visibility_off : Icons.navigate_next);
+        onTap = isLastPage ? null : searchHandler.runSearch;
+      } else if (isLastPage && !hasError && !isLoading) {
         if (isEmpty) {
           title = context.loc.preview.error.noResults;
           subtitle = context.loc.preview.error.noResultsSubtitle;
@@ -126,10 +128,11 @@ class _WaterfallErrorButtonsState extends State<WaterfallErrorButtons> {
         if (isLoading) {
           final int nowMils = DateTime.now().millisecondsSinceEpoch;
           final int sinceStart = _startedAt == 0 ? 0 : Duration(milliseconds: nowMils - _startedAt).inSeconds;
-          final bool isTakingTooLong = sinceStart > 5;
-          final String sinceStartText = sinceStart > 0
-              ? '${context.loc.preview.error.startedAgo(seconds: sinceStart)}${isTakingTooLong ? '\n${context.loc.preview.error.tapToRetryIfStuck}' : ''}'
-              : '';
+          final canStop = searchHandler.isAutoSearchingTab(tab);
+          final sinceStartText = [
+            if (sinceStart > 0) context.loc.preview.error.startedAgo(seconds: sinceStart),
+            if (canStop) context.loc.pageChanger.stopSearching,
+          ].join('\n');
 
           title = context.loc.preview.error.loadingPage(pageNum: pageNum);
           subtitle = sinceStartText;
@@ -141,7 +144,8 @@ class _WaterfallErrorButtonsState extends State<WaterfallErrorButtons> {
               child: CircularProgressIndicator(),
             ),
           );
-          onTap = restartTimerRetrySearch;
+          if (canStop) icon = const Icon(Icons.stop_circle_outlined);
+          onTap = canStop ? searchHandler.stopAutoSearch : null;
         } else if (hasError) {
           final String errorFormatted = '\n${searchHandler.errorString}\n${context.loc.preview.error.errorWithMessage}';
           title = context.loc.preview.error.errorLoadingPage(pageNum: pageNum);
