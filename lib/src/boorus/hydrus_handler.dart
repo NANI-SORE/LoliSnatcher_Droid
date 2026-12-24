@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:lolisnatcher/gen/strings.g.dart';
+import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler.dart';
@@ -19,6 +20,8 @@ class HydrusHandler extends BooruHandler {
   HydrusHandler(super.booru, super.limit);
 
   dynamic _fileIDs;
+
+  static String postUrl(Booru source, Object id) => '${source.baseURL}/get_files/file_metadata?file_ids=[$id]';
 
   @override
   Map<String, String> getHeaders() {
@@ -154,8 +157,8 @@ class HydrusHandler extends BooruHandler {
                 thumbnailURL:
                     "${booru.baseURL}/get_files/thumbnail?file_id=${parsedResponse['metadata'][i]['file_id']}&Hydrus-Client-API-Access-Key=${booru.apiKey}",
                 tagsList: tagList.map(Tag.new).toList(),
-                postURL:
-                    "${booru.baseURL}/get_files/file_metadata?file_ids=[${parsedResponse['metadata'][i]['file_id']}]&Hydrus-Client-API-Access-Key=${booru.apiKey}",
+                postURL: postUrl(booru, parsedResponse['metadata'][i]['file_id']),
+                serverId: parsedResponse['metadata'][i]['file_id'].toString(),
                 fileExt: parsedResponse['metadata'][i]['ext'].toString().substring(1),
                 fileWidth: parsedResponse['metadata'][i]['width'].toDouble(),
                 fileHeight: parsedResponse['metadata'][i]['height'].toDouble(),
@@ -190,7 +193,6 @@ class HydrusHandler extends BooruHandler {
     try {
       final String url = '${booru.baseURL}/add_urls/add_url';
       Logger.Inst().log(url, 'HydrusHandler', 'addURL', LogTypes.booruHandlerInfo);
-      Logger.Inst().log(booru.apiKey, 'HydrusHandler', 'addURL', LogTypes.booruHandlerInfo);
       // Uses dio because darts http post doesn't send the content type header correctly and the post doesn't work
       final List<String> tags = [];
       String tagString = '';
@@ -269,7 +271,6 @@ class HydrusHandler extends BooruHandler {
           'getAccessKey',
           LogTypes.booruHandlerInfo,
         );
-        Logger.Inst().log(response.data, 'HydrusHandler', 'getAccessKey', LogTypes.booruHandlerInfo);
       }
     } catch (e, s) {
       Logger.Inst().log(
@@ -283,7 +284,7 @@ class HydrusHandler extends BooruHandler {
     return '';
   }
 
-@override
+  @override
   String makeURL(String tags) {
     if (tags.trim().isEmpty) {
       tags = '*';

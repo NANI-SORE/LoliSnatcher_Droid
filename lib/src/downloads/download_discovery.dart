@@ -290,7 +290,7 @@ class DownloadDiscovery {
         fileURL: '${source.baseURL}/get_files/file?file_id=$id',
         sampleURL: '${source.baseURL}/get_files/thumbnail?file_id=$id',
         thumbnailURL: '${source.baseURL}/get_files/thumbnail?file_id=$id',
-        postURL: '${source.baseURL}/get_files/file_metadata?file_ids=[$id]',
+        postURL: HydrusHandler.postUrl(source, id),
         tagsList: tags,
         serverId: '$id',
         fileExt: (row['ext'] as String? ?? '').replaceFirst('.', ''),
@@ -299,7 +299,7 @@ class DownloadDiscovery {
         fileSize: (row['size'] as num?)?.toInt(),
         md5String: row['hash'] as String?,
         sources: (row['known_urls'] as List? ?? []).map((e) => '$e').toList(),
-        fileNameExtras: 'Hydrus',
+        fileNameExtras: 'Hydrus_',
       );
     }).toList();
   }

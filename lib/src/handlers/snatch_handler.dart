@@ -221,7 +221,7 @@ class SnatchHandler with WidgetsBindingObserver {
       if (SX.dbEnabled.value && settings.dbHandler.db != null) {
         await settings.dbHandler.updateBooruItem(item, BooruUpdateMode.download);
       }
-      completedPosts.add(item.postURL);
+      completedPosts.add(BooruItem.postIdentity(item.postURL));
       SAFFileCache.instance.onFileCreated(receipt.filename ?? transfer.filename);
       await onCompleted?.call(transfer, receipt);
       acknowledged.add(event['id'] as String);
@@ -229,7 +229,7 @@ class SnatchHandler with WidgetsBindingObserver {
     if (acknowledged.isEmpty) return;
     for (final tab in SearchHandler.instance.tabs) {
       for (final shown in tab.booruHandler.fetched) {
-        if (completedPosts.contains(shown.postURL)) shown.isSnatched.value = true;
+        if (completedPosts.contains(BooruItem.postIdentity(shown.postURL))) shown.isSnatched.value = true;
       }
     }
     await _store!.acknowledgeEvents(acknowledged);

@@ -278,10 +278,21 @@ class DBHandler {
     return {'saved': saved, 'exist': exist};
   }
 
-  /// Gets a BooruItem id from the database based on a fileurl
+  // Match old Hydrus records without storing the access key in new post IDs.
+  String _postColumn(Iterable<String> urls) => urls.any(BooruItem.isHydrusPost)
+      ? """
+          CASE WHEN instr(postURL, '/get_files/file_metadata?file_ids=[') > 0
+            AND instr(postURL, '&Hydrus-Client-API-Access-Key=') > 0
+          THEN substr(postURL, 1, instr(postURL, '&Hydrus-Client-API-Access-Key=') - 1)
+          ELSE postURL END"""
+      : 'postURL';
+
+  /// Gets a BooruItem id from the database based on a post URL.
   Future<String?> getItemID(String postURL) async {
     List? result;
-    result = await db?.rawQuery('SELECT id FROM BooruItem WHERE postURL = ?', [postURL]);
+    result = await db?.rawQuery('SELECT id FROM BooruItem WHERE ${_postColumn([postURL])} = ?', [
+      BooruItem.postIdentity(postURL),
+    ]);
 
     if (result != null && result.isNotEmpty) {
       return result.first['id'].toString();
@@ -1109,6 +1120,10 @@ class DBHandler {
     List? result;
 
     // DateTime startTime = DateTime.now();
+    if (BooruItem.isHydrusPost(item.postURL)) {
+      final rows = await getMultipleTrackedValues([item]);
+      return rows.firstOrNull ?? values;
+    }
     if (item.fileURL.contains('sankakucomplex.com') ||
         item.fileURL.contains('rule34.xxx') ||
         item.fileURL.contains('paheal.net')) {
@@ -1125,39 +1140,28 @@ class DBHandler {
     return values;
   }
 
-  /// Return a list of lists of boolean for isSnatched and isFavourite, attempt to make a bulk fetcher
+  /// Match flags by canonical post identity in bounded pages.
   Future<List<List<bool>>> getMultipleTrackedValues(List<BooruItem> items) async {
-    final List<List<bool>> values = [];
-
-    final List<String> queryParts = [];
-    final List<String> queryArgs = [];
-    for (final BooruItem item in items) {
-      // compare by post url (sankaku, r34xxx, paheal, file url conflicts after it was refetched)
-      queryParts.add('postURL = ?');
-      queryArgs.add(item.postURL);
-
-      // compare by file url
-      queryParts.add('fileURL = ?');
-      queryArgs.add(item.fileURL);
-    }
-
-    // DateTime startTime = DateTime.now();
-    final List? result = await db?.rawQuery(
-      "SELECT fileURL, postURL, isFavourite, isSnatched FROM BooruItem WHERE ${queryParts.join(' OR ')};",
-      queryArgs,
-    );
-    // print("Query took ${DateTime.now().difference(startTime).inMilliseconds}ms"); // performance test
-
-    if (result != null) {
-      for (final BooruItem item in items) {
-        final res = result.firstWhere(
-          (el) => el['postURL'].toString() == item.postURL,
-          orElse: () => {'isSnatched': 0, 'isFavourite': 0},
-        );
-        values.add([Tools.intToBool(res['isSnatched']), Tools.intToBool(res['isFavourite'])]);
+    final database = db;
+    if (database == null || items.isEmpty) return [];
+    final urls = items.map((item) => BooruItem.postIdentity(item.postURL)).toSet().toList();
+    final tracked = <String, Map<String, Object?>>{};
+    const chunkSize = 250;
+    for (var start = 0; start < urls.length; start += chunkSize) {
+      final keys = urls.skip(start).take(chunkSize).toList();
+      final placeholders = List.filled(keys.length, '?').join(',');
+      final rows = await database.rawQuery(
+        'SELECT postURL, isFavourite, isSnatched FROM BooruItem WHERE ${_postColumn(keys)} IN ($placeholders)',
+        keys,
+      );
+      for (final row in rows) {
+        tracked.putIfAbsent(BooruItem.postIdentity(row['postURL']! as String), () => row);
       }
     }
-    return values;
+    return items.map((item) {
+      final row = tracked[BooruItem.postIdentity(item.postURL)];
+      return [Tools.intToBool(row?['isSnatched'] as int? ?? 0), Tools.intToBool(row?['isFavourite'] as int? ?? 0)];
+    }).toList();
   }
 
   /// Deletes booruItems which are no longer favourited or snatched

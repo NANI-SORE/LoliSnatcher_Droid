@@ -482,8 +482,8 @@ CREATE TABLE completion_events (
       await txn.rawDelete(
         """
         DELETE FROM metadata WHERE key IN (SELECT 'discoveryAttempts:' || id FROM batches WHERE $eligible)
-          OR (key GLOB 'notice:*' AND EXISTS (SELECT 1 FROM batches
-            WHERE $eligible AND instr(metadata.key, 'notice:' || batches.id || ':') = 1))
+          OR ((key GLOB 'notice:*' OR key GLOB 'hydrus:*') AND EXISTS (SELECT 1 FROM batches
+            WHERE $eligible AND substr(metadata.key, 8, length(batches.id) + 1) = batches.id || ':'))
       """,
         [?batchId, ?batchId],
       );
