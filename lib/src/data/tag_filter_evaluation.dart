@@ -41,6 +41,25 @@ class TagFilterEvaluation {
     return effect == null ? const [] : matches.where((match) => match.rule.effect == effect);
   }
 
+  /// The formatted diagnostic is truncated, so compare every blocking rule.
+  bool hasSameRevealRules(TagFilterEvaluation other) {
+    if (effectiveEffect != other.effectiveEffect ||
+        hideAsBlur != other.hideAsBlur ||
+        primaryMatch?.rule.id != other.primaryMatch?.rule.id ||
+        primaryMatch?.rule.updatedAt != other.primaryMatch?.rule.updatedAt) {
+      return false;
+    }
+    final before = blockingMatches.iterator;
+    final after = other.blockingMatches.iterator;
+    while (before.moveNext()) {
+      if (!after.moveNext()) return false;
+      final a = before.current.rule;
+      final b = after.current.rule;
+      if (a.id != b.id || a.updatedAt != b.updatedAt || a.query != b.query) return false;
+    }
+    return !after.moveNext();
+  }
+
   String? get loadingFilterDetails {
     const visibleRuleLimit = 3;
     final blocking = blockingMatches.toList(growable: false);

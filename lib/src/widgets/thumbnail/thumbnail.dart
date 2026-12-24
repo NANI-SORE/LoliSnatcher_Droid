@@ -227,12 +227,7 @@ class _ThumbnailState extends State<_ThumbnailImage> {
     super.didUpdateWidget(oldWidget);
     final oldEvaluation = oldWidget.filterEvaluation;
     final evaluation = widget.filterEvaluation;
-    final filterChanged =
-        oldEvaluation.isBlurred != evaluation.isBlurred ||
-        oldEvaluation.hideAsBlur != evaluation.hideAsBlur ||
-        oldEvaluation.primaryMatch?.rule.id != evaluation.primaryMatch?.rule.id ||
-        oldEvaluation.primaryMatch?.rule.updatedAt != evaluation.primaryMatch?.rule.updatedAt ||
-        oldEvaluation.loadingFilterDetails != evaluation.loadingFilterDetails;
+    final filterChanged = !oldEvaluation.hasSameRevealRules(evaluation);
     // force redraw on tab change
     if (oldWidget.item != widget.item || filterChanged || oldWidget.forceThumbnail != widget.forceThumbnail) {
       _loadGeneration++;

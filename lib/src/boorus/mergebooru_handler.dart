@@ -42,7 +42,7 @@ class MergebooruHandler extends BooruHandler {
 
   @override
   FilterContext filterContextFor(BooruItem item) => FilterContext(
-    viewBooru: booru,
+    viewBooru: sourceFor(item)?.booru ?? booru,
     sourceBooru: sourceFor(item)?.booru.type?.isFavouritesOrDownloads == true
         ? BooruSourceResolver.resolve(item)
         : sourceFor(item)?.booru,
@@ -176,6 +176,19 @@ class MergebooruHandler extends BooruHandler {
     }
     int innerFetchedOffset = 0;
     final List<BooruItem> newItems = [];
+    // Index accepted candidates immediately so two sources on this page
+    // see each other's results before the whole page is published.
+    final hashes = <String>{};
+    final files = <String>{};
+    final posts = <String>{};
+    void remember(BooruItem item) {
+      final hash = item.md5String;
+      if (hash != null && hash.isNotEmpty) hashes.add(hash);
+      if (item.fileURL.isNotEmpty) files.add(item.fileURL);
+      if (item.postURL.isNotEmpty) posts.add(item.postURL);
+    }
+
+    fetched.forEach(remember);
     do {
       for (int i = 0; i < tmpFetchedMap.entries.length; i++) {
         final innerFetchedIndex = innerFetchedOffset;
@@ -199,17 +212,16 @@ class MergebooruHandler extends BooruHandler {
             }
           }
 
-          if (isBooruWithoutMd5
-              ? !itemInFetched(
-                  fetched,
-                  items[innerFetchedIndex],
-                )
-              : !hashInFetched(
-                  fetched,
-                  items[innerFetchedIndex].md5String,
-                  items[innerFetchedIndex].fileURL,
-                )) {
-            newItems.add(items[innerFetchedIndex]);
+          final item = items[innerFetchedIndex];
+          final hash = item.md5String;
+          final duplicate = isBooruWithoutMd5
+              ? files.contains(item.fileURL) || posts.contains(item.postURL)
+              : hash == null || hash.isEmpty
+              ? files.contains(item.fileURL)
+              : hashes.contains(hash);
+          if (!duplicate) {
+            remember(item);
+            newItems.add(item);
 
             if (fetchedMap[i] == null) {
               fetchedMap.addEntries([
@@ -286,33 +298,6 @@ class MergebooruHandler extends BooruHandler {
     final Digest digest = sha1.convert(bytes);
     Logger.Inst().log('converting hash to sha1', 'MergeBooruHandler', 'makeSha1Hash', LogTypes.booruHandlerInfo);
     return digest.toString();
-  }
-
-  bool hashInFetched(List<BooruItem> fetched, String? hash, String fileURL) {
-    if (hash == null || hash.isEmpty) {
-      return fileURL.isNotEmpty && fetched.any((item) => item.fileURL == fileURL);
-    }
-    for (int i = 0; i < fetched.length; i++) {
-      if (fetched[i].md5String == hash) {
-        Logger.Inst().log(
-          'hash match URL: $fileURL fetchedURL: ${fetched[i].fileURL}',
-          'MergeBooruHandler',
-          'hashInFetched',
-          LogTypes.booruHandlerInfo,
-        );
-        return true;
-      }
-    }
-    return false;
-  }
-
-  bool itemInFetched(List<BooruItem> fetched, BooruItem item) {
-    for (int i = 0; i < fetched.length; i++) {
-      if (fetched[i].fileURL == item.fileURL || fetched[i].postURL == item.postURL) {
-        return true;
-      }
-    }
-    return false;
   }
 
   void setupMerge(List<Booru> boorus) {
