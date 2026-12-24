@@ -320,9 +320,9 @@ CREATE TABLE completion_events (
 
   Future<void> applyReceipt(TransferReceipt receipt) => db.transaction((txn) async {
     if ((await txn.query('receipts', columns: ['id'], where: 'id = ?', whereArgs: [receipt.id])).isNotEmpty) return;
-    await txn.insert('receipts', {'id': receipt.id, 'payload': jsonEncode(receipt.toJson())});
     final rows = await txn.query('tasks', where: 'id = ?', whereArgs: [receipt.taskId], limit: 1);
     if (rows.isEmpty) return;
+    await txn.insert('receipts', {'id': receipt.id, 'payload': jsonEncode(receipt.toJson())});
     final row = rows.single;
     final physicalOutcome = receipt.state == DownloadState.completed || receipt.state == DownloadState.skipped;
     if (physicalOutcome) {
@@ -366,18 +366,27 @@ CREATE TABLE completion_events (
         : '1 = 1';
     final args = <Object?>[if (taskId != null) taskId else ?batchId];
     final now = DateTime.now().millisecondsSinceEpoch;
+    if (command == 'redownload' && batchId == null && taskId == null) {
+      throw ArgumentError('Redownload requires a task or batch');
+    }
     if (command == 'pause' || command == 'cancel') {
       final state = command == 'pause' ? 'paused' : 'cancelled';
       await txn.rawUpdate(
         '''
             UPDATE tasks SET state = ?, generation = generation + 1, updated = ?
-            WHERE $where AND state NOT IN ('completed','skipped','cancelled','finalizing')''',
+            WHERE $where AND state NOT IN ('completed','skipped','cancelled','finalizing')
+            ${command == 'pause' ? "AND state NOT IN ('failed','needsAction','paused')" : ''}''',
         [state, now, ...args],
       );
       if (taskId == null) {
         await txn.rawUpdate(
-          "UPDATE batches SET state = ?, generation = generation + 1 ${batchId == null ? '' : 'WHERE id = ?'}",
-          [state, ?batchId],
+          '''
+          UPDATE batches SET state = ?, generation = generation + 1,
+            discoveryDone = CASE WHEN ? = 'cancelled' THEN 1 ELSE discoveryDone END
+          WHERE state != 'cancelled' AND (discoveryDone = 0 OR EXISTS
+            (SELECT 1 FROM tasks WHERE tasks.batchId = batches.id AND tasks.state = ?))
+            ${batchId == null ? '' : 'AND id = ?'}''',
+          [state, state, state, ?batchId],
         );
       }
     } else if (const ['resume', 'retry', 'redownload'].contains(command)) {
@@ -419,64 +428,142 @@ CREATE TABLE completion_events (
         '''
             UPDATE tasks SET state = 'queued', generation = generation + 1,
             attempts = 0, attemptId = NULL, error = NULL, nextEligible = 0, updated = ?
-            WHERE $where AND state IN $states''',
+            WHERE $where AND state IN $states
+            ${command == 'retry' && taskId == null ? "AND batchId IN (SELECT id FROM batches WHERE state = 'active')" : ''}''',
         [now, ...args],
       );
-      if (taskId == null) {
-        await txn.rawDelete(
-          "DELETE FROM metadata WHERE key IN (SELECT 'discoveryAttempts:' || id FROM batches ${batchId == null ? '' : 'WHERE id = ?'})",
+      if (command == 'resume' && taskId == null) {
+        await txn.rawUpdate(
+          '''
+          UPDATE batches SET generation = generation + 1, state = 'active', notice = NULL,
+            discoveryState = CASE WHEN discoveryState = 'paused' THEN 'active' ELSE discoveryState END
+          WHERE state != 'cancelled' AND (state = 'paused' OR discoveryState = 'paused')
+          ${batchId == null ? '' : 'AND id = ?'}''',
           [?batchId],
         );
-        await txn.rawUpdate("UPDATE batches SET generation = generation + 1 ${batchId == null ? '' : 'WHERE id = ?'}", [
-          ?batchId,
-        ]);
-        await txn.update(
-          'batches',
-          {'state': 'active', 'discoveryState': 'active', 'error': null, 'nextEligible': 0, 'notice': null},
-          where: batchId == null ? null : 'id = ?',
-          whereArgs: batchId == null ? null : [batchId],
+      } else if (command == 'retry' && taskId == null) {
+        final eligible =
+            "state = 'active' AND discoveryDone = 0 AND discoveryState = 'needsAction'"
+            "${batchId == null ? '' : ' AND id = ?'}";
+        await txn.rawDelete(
+          "DELETE FROM metadata WHERE key IN (SELECT 'discoveryAttempts:' || id FROM batches WHERE $eligible)",
+          [?batchId],
         );
-      } else {
         await txn.rawUpdate(
-          "UPDATE batches SET state = 'active', notice = NULL WHERE id IN (SELECT batchId FROM tasks WHERE id = ?)",
-          [taskId],
+          '''
+          UPDATE batches SET generation = generation + 1, discoveryState = 'active',
+            error = NULL, nextEligible = 0, notice = NULL WHERE $eligible''',
+          [?batchId],
         );
       }
+      // A file command may need an active parent, but must never restart discovery.
+      if (taskId != null || command == 'redownload') {
+        await txn.rawUpdate('''
+          UPDATE batches SET state = 'active', generation = generation + 1, notice = NULL,
+            discoveryDone = CASE WHEN state = 'cancelled' THEN 1 ELSE discoveryDone END,
+            discoveryState = CASE WHEN state = 'paused' AND discoveryDone = 0
+              AND discoveryState = 'active' THEN 'paused' ELSE discoveryState END
+          WHERE state IN ('paused','cancelled') AND id IN
+            (SELECT batchId FROM tasks WHERE $where AND state = 'queued')''', args);
+      }
     } else if (command == 'clear') {
-      await txn.rawDelete(
-        '''
-            DELETE FROM batches WHERE (discoveryDone = 1 OR state = 'cancelled')
-            AND NOT EXISTS (SELECT 1 FROM tasks WHERE batchId = batches.id
-              AND state NOT IN ('completed','skipped','cancelled'))
-            AND NOT EXISTS (SELECT 1 FROM completion_events e JOIN tasks t ON t.id = e.taskId WHERE t.batchId = batches.id)
-            ${batchId == null ? '' : 'AND id = ?'}''',
+      final eligible = _clearable(batchId);
+      final ids = 'SELECT id FROM batches WHERE $eligible';
+      // Commit cleanup intent with deletion. A restart can finish the private
+      // file cleanup without retaining the transfer payload or destination.
+      await txn.rawInsert(
+        """
+        INSERT OR IGNORE INTO metadata(key, value)
+        SELECT 'cleanup:' || id, id FROM tasks WHERE batchId IN ($ids)
+      """,
         [?batchId],
       );
+      await txn.rawDelete('DELETE FROM discovery_ids WHERE batchId IN ($ids)', [?batchId]);
+      await txn.rawDelete(
+        """
+        DELETE FROM metadata WHERE key IN (SELECT 'discoveryAttempts:' || id FROM batches WHERE $eligible)
+          OR ((key GLOB 'notice:*' OR key GLOB 'hydrus:*') AND EXISTS (SELECT 1 FROM batches
+            WHERE $eligible AND substr(metadata.key, 8, length(batches.id) + 1) = batches.id || ':'))
+      """,
+        [?batchId, ?batchId],
+      );
+      await txn.rawDelete('DELETE FROM batches WHERE $eligible', [?batchId]);
     }
   });
 
-  Future<List<Map<String, dynamic>>> clearableBatches({String? batchId}) => db.rawQuery(
-    '''
-    SELECT id FROM batches WHERE (discoveryDone = 1 OR state = 'cancelled')
+  String _clearable(String? batchId) => '''
+    (discoveryDone = 1 OR state = 'cancelled')
       AND NOT EXISTS (SELECT 1 FROM tasks WHERE batchId = batches.id AND state NOT IN ('completed','skipped','cancelled'))
       AND NOT EXISTS (SELECT 1 FROM completion_events e JOIN tasks t ON t.id = e.taskId WHERE t.batchId = batches.id)
-      ${batchId == null ? '' : 'AND id = ?'} LIMIT 100''',
-    [?batchId],
-  );
+      ${batchId == null ? '' : 'AND id = ?'}''';
+
+  Future<List<Map<String, dynamic>>> clearableBatches({String? batchId}) =>
+      db.rawQuery('SELECT id FROM batches WHERE ${_clearable(batchId)} LIMIT 100', [?batchId]);
+
+  Future<void> drainCleanup(Future<void> Function(String) removeFiles) async {
+    const pending = "key GLOB 'cleanup:*'";
+    if ((await db.query('metadata', where: pending, limit: 1)).isEmpty) return;
+    // Older platform SQLite versions may lack JSON functions. Read receipts
+    // in bounded pages and keep deduplication for every task still present.
+    var cursor = '';
+    while (true) {
+      final rows = await db.query('receipts', where: 'id > ?', whereArgs: [cursor], orderBy: 'id', limit: 100);
+      if (rows.isEmpty) break;
+      final batch = db.batch();
+      for (final row in rows) {
+        final taskId = downloadMap(row['payload'])['taskId'];
+        batch.rawDelete('DELETE FROM receipts WHERE id = ? AND NOT EXISTS (SELECT 1 FROM tasks WHERE id = ?)', [
+          row['id'],
+          taskId,
+        ]);
+      }
+      await batch.commit(noResult: true);
+      cursor = rows.last['id']! as String;
+    }
+    cursor = '';
+    while (true) {
+      final rows = await db.query(
+        'metadata',
+        where: '$pending AND key > ?',
+        whereArgs: [cursor],
+        orderBy: 'key',
+        limit: 100,
+      );
+      if (rows.isEmpty) break;
+      final batch = db.batch();
+      for (final row in rows) {
+        try {
+          await removeFiles(row['value']! as String);
+          batch.delete('metadata', where: 'key = ?', whereArgs: [row['key']]);
+        } on FileSystemException {
+          // A worker can still be releasing a cancelled partial. Retry on startup.
+        }
+      }
+      await batch.commit(noResult: true);
+      cursor = rows.last['key']! as String;
+    }
+  }
 
   Future<void> recover({required bool nativeTransfers}) async {
-    if (nativeTransfers) return; // URLSession owns these until task/receipt reconciliation.
+    // URLSession owns only prepared intents. Dart owns transferring and
+    // finalizing on every platform, including foreground-only iOS jobs.
     await db.rawUpdate("UPDATE tasks SET state = 'queued' WHERE state = 'transferring'");
     // Publication intents are inspected against durable native/filesystem journals.
     await db.rawUpdate("UPDATE tasks SET state = 'queued' WHERE state = 'finalizing'");
   }
 
-  Future<void> discoveryError(String id, String error, {int retryAt = 0, bool actionable = true}) async {
+  Future<void> discoveryError(
+    String id,
+    String error, {
+    int? generation,
+    int retryAt = 0,
+    bool actionable = true,
+  }) async {
     await db.update(
       'batches',
       {'error': error, 'nextEligible': retryAt, 'discoveryState': actionable ? 'needsAction' : 'active'},
-      where: 'id = ?',
-      whereArgs: [id],
+      where: "id = ? AND state = 'active' AND discoveryDone = 0 ${generation == null ? '' : 'AND generation = ?'}",
+      whereArgs: [id, ?generation],
     );
   }
 
@@ -507,7 +594,7 @@ CREATE TABLE completion_events (
       "SELECT COUNT(*) AS count FROM batches WHERE discoveryDone = 0 AND state = 'active' AND discoveryState = 'needsAction'",
     );
     final discoveryPaused = await db.rawQuery(
-      "SELECT COUNT(*) AS count FROM batches WHERE discoveryDone = 0 AND state = 'paused'",
+      "SELECT COUNT(*) AS count FROM batches WHERE discoveryDone = 0 AND (state = 'paused' OR discoveryState = 'paused')",
     );
     final countsSelected = (await db.rawQuery(
       "SELECT COALESCE(SUM(selectedCount),0) AS selected, COALESCE(SUM(requestedCount),0) AS requested FROM batches WHERE discoveryDone = 0 AND state = 'active' AND discoveryState = 'active'",

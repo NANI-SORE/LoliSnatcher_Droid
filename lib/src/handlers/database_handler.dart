@@ -23,7 +23,7 @@ import 'package:lolisnatcher/src/utils/tools.dart';
 /// https://pub.dev/packages/sqflite_common_ffi
 ///////////////////////////////////////////////////////////////
 
-enum BooruUpdateMode { local, urlUpdate, sync }
+enum BooruUpdateMode { local, urlUpdate, sync, download }
 
 class DBHandler {
   DBHandler();
@@ -248,7 +248,7 @@ class DBHandler {
           item.postURL,
           item.mediaType.toJson(),
           Tools.boolToInt(item.isSnatched.value == true),
-          Tools.boolToInt(item.isFavourite.value == true),
+          Tools.boolToInt(mode != BooruUpdateMode.download && item.isFavourite.value == true),
           item.serverId,
           item.savedFileName,
         ],
@@ -256,6 +256,13 @@ class DBHandler {
       itemID = result?.toString();
       await updateTags(item.tagsList.map((t) => t.fullString).toList(), itemID);
       resultStr = 'Inserted';
+    } else if (mode == BooruUpdateMode.download) {
+      // Only a favourite action owns isFavourite, including concurrent toggles.
+      await db?.rawUpdate(
+        'UPDATE BooruItem SET isSnatched = 1, serverId = COALESCE(?, serverId), savedFileName = COALESCE(?, savedFileName) WHERE id = ?',
+        [item.serverId, item.savedFileName, itemID],
+      );
+      resultStr = 'Updated';
     } else if (mode == BooruUpdateMode.local) {
       await db?.rawUpdate(
         'UPDATE BooruItem SET isSnatched = ?, isFavourite = ?, serverId = COALESCE(?, serverId), savedFileName = COALESCE(?, savedFileName) WHERE id = ?',
@@ -521,10 +528,21 @@ class DBHandler {
     await updates.commit(noResult: true);
   }
 
-  /// Gets a BooruItem id from the database based on a fileurl
+  // Match old Hydrus records without storing the access key in new post IDs.
+  String _postColumn(Iterable<String> urls) => urls.any(BooruItem.isHydrusPost)
+      ? """
+          CASE WHEN instr(postURL, '/get_files/file_metadata?file_ids=[') > 0
+            AND instr(postURL, '&Hydrus-Client-API-Access-Key=') > 0
+          THEN substr(postURL, 1, instr(postURL, '&Hydrus-Client-API-Access-Key=') - 1)
+          ELSE postURL END"""
+      : 'postURL';
+
+  /// Gets a BooruItem id from the database based on a post URL.
   Future<String?> getItemID(String postURL) async {
     List? result;
-    result = await db?.rawQuery('SELECT id FROM BooruItem WHERE postURL = ?', [postURL]);
+    result = await db?.rawQuery('SELECT id FROM BooruItem WHERE ${_postColumn([postURL])} = ?', [
+      BooruItem.postIdentity(postURL),
+    ]);
 
     if (result != null && result.isNotEmpty) {
       return result.first['id'].toString();
@@ -1499,6 +1517,10 @@ class DBHandler {
     List? result;
 
     // DateTime startTime = DateTime.now();
+    if (BooruItem.isHydrusPost(item.postURL)) {
+      final rows = await getMultipleTrackedValues([item]);
+      return rows.firstOrNull ?? values;
+    }
     if (item.fileURL.contains('sankakucomplex.com') ||
         item.fileURL.contains('rule34.xxx') ||
         item.fileURL.contains('paheal.net')) {
@@ -1522,26 +1544,26 @@ class DBHandler {
     return values;
   }
 
-  /// Preserve input order and use the post URL even when the CDN URL changes.
+  /// Match flags by canonical post identity in bounded pages.
   Future<List<List<bool>>> getMultipleTrackedValues(List<BooruItem> items) async {
     final database = db;
     if (database == null || items.isEmpty) return [];
-    final urls = items.map((item) => item.postURL).toSet().toList();
+    final urls = items.map((item) => BooruItem.postIdentity(item.postURL)).toSet().toList();
     final tracked = <String, Map<String, Object?>>{};
     const chunkSize = 250;
     for (var start = 0; start < urls.length; start += chunkSize) {
       final keys = urls.skip(start).take(chunkSize).toList();
       final placeholders = List.filled(keys.length, '?').join(',');
       final rows = await database.rawQuery(
-        'SELECT postURL, isFavourite, isSnatched, savedFileName FROM BooruItem WHERE postURL IN ($placeholders)',
+        'SELECT postURL, isFavourite, isSnatched, savedFileName FROM BooruItem WHERE ${_postColumn(keys)} IN ($placeholders)',
         keys,
       );
       for (final row in rows) {
-        tracked.putIfAbsent(row['postURL']! as String, () => row);
+        tracked.putIfAbsent(BooruItem.postIdentity(row['postURL']! as String), () => row);
       }
     }
     return items.map((item) {
-      final row = tracked[item.postURL];
+      final row = tracked[BooruItem.postIdentity(item.postURL)];
       _restoreSavedFileName(item, row?['savedFileName']);
       return [Tools.intToBool(row?['isSnatched'] as int? ?? 0), Tools.intToBool(row?['isFavourite'] as int? ?? 0)];
     }).toList();

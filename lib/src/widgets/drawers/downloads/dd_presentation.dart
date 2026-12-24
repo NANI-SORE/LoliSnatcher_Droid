@@ -116,10 +116,11 @@ bool batchUnfinished(Map<String, dynamic> batch) =>
     batchPending(batch) ||
     batchAttention(batch) ||
     batchCount(batch, 'paused') > 0 ||
-    batch['discoveryDone'] == 0 && batch['state'] == 'paused';
+    batch['discoveryDone'] == 0 && (batch['state'] == 'paused' || batch['discoveryState'] == 'paused');
 
 String batchStateText(Map<String, dynamic> batch) {
   if (batch['state'] == 'paused' || batch['state'] == 'cancelled') return downloadText(batch['state'] as String);
+  if (batch['discoveryDone'] == 0 && batch['discoveryState'] == 'paused') return downloadText('paused');
   if (batch['discoveryState'] == 'needsAction' && batch['discoveryDone'] == 0) return downloadText('needsAction');
   if (batchCount(batch, 'running') > 0) return downloadText('transferring');
   if (batchFinding(batch) && batchCount(batch, 'nextEligible') > DateTime.now().millisecondsSinceEpoch) {

@@ -70,7 +70,9 @@ class DownloadRateGate {
           _active--;
           _held.removeAll(scopes);
           if (Platform.isIOS) {
-            unawaited(downloadPlatform.invokeMethod<void>('releaseSite', {'site': site, 'host': host}));
+            unawaited(
+              downloadPlatform.invokeMethod<void>('releaseSite', {'site': site, 'host': host, 'delayMs': delay}),
+            );
           }
         };
       }
@@ -166,15 +168,18 @@ class DownloadNetwork {
                 throw const DownloadBlocked('redirect');
               }
               final headers = Map<String, dynamic>.from(options.headers);
-              if (uri.host != options.uri.host) {
-                headers.removeWhere(
-                  (key, _) => const [
-                    'authorization',
-                    'cookie',
-                    'proxy-authorization',
-                    'hydrus-client-api-access-key',
-                  ].contains(key.toLowerCase()),
-                );
+              final sameOrigin =
+                  uri.scheme == options.uri.scheme && uri.host == options.uri.host && uri.port == options.uri.port;
+              headers.removeWhere((key, _) {
+                final name = key.toLowerCase();
+                return name == 'cookie' ||
+                    !sameOrigin &&
+                        const {'authorization', 'proxy-authorization', 'hydrus-client-api-access-key'}.contains(name);
+              });
+              // Re-evaluate the path and any Set-Cookie received on the previous hop.
+              if (sameOrigin) {
+                final cookies = await configuration.cookies(uri.toString());
+                if (cookies.isNotEmpty) headers['Cookie'] = cookies;
               }
               // Close an unfollowed streaming response before opening the next hop.
               if (response.data is ResponseBody) await (response.data as ResponseBody).stream.drain<void>();

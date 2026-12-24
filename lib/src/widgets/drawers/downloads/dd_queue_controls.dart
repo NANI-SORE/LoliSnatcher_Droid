@@ -20,7 +20,23 @@ class _DDQueueControlsState extends State<DDQueueControls> {
       _failed = false;
     });
     try {
-      await widget.controller.snatchHandler.command(command);
+      final handler = widget.controller.snatchHandler;
+      if (command == 'cancel') {
+        final count = handler.summary['unfinishedBatches'] as int? ?? 0;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(downloadText('cancelAll')),
+            content: Text(downloadText('batches', {'count': count})),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(downloadText('close'))),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(downloadText('cancelAll'))),
+            ],
+          ),
+        );
+        if (!mounted || confirmed != true) return;
+      }
+      await handler.command(command);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {

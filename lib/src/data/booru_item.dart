@@ -76,6 +76,11 @@ class BooruItem extends Equatable {
   String sampleURL;
   String thumbnailURL;
   String postURL;
+
+  static bool isHydrusPost(String url) => url.contains('/get_files/file_metadata?file_ids=[');
+
+  /// Older Hydrus rows included a rotating access key in the post URL.
+  static String postIdentity(String url) => isHydrusPost(url) ? url.split('&Hydrus-Client-API-Access-Key=').first : url;
   List<Tag> tagsList;
   late Rx<MediaType> mediaType;
   Rxn<MediaType> possibleMediaType = Rxn<MediaType>(null);

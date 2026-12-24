@@ -292,6 +292,7 @@ class SnatchHandler with WidgetsBindingObserver {
     final paths = await DownloadPaths.open();
     _store = await DownloadStore.open(paths.database);
     _notices = DownloadNotices(_store!);
+    await _store!.drainCleanup(paths.clearTaskFiles);
     final configuration = await DownloadConfiguration.capture();
     await configuration.attachCookies(_store!.db, seed: true);
     await configuration.save();
@@ -316,7 +317,9 @@ class SnatchHandler with WidgetsBindingObserver {
         await _store!.putPreset(preset['id'] as String, preset['name'] as String, downloadMap(preset['payload']));
       }
     }
-    _poller = Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(refresh()));
+    _poller = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      if (active.value || timer.tick % 8 == 0) unawaited(refresh());
+    });
     SettingsHandler.instance.onDownloadConfigurationChanged = _configurationChanged;
     TagFilterHandler.maybeInstance?.revision.addListener(_configurationChanged);
     await refresh();
@@ -402,65 +405,74 @@ class SnatchHandler with WidgetsBindingObserver {
     if (!_foreground) return;
     final settings = SettingsHandler.instance;
 
-    for (final event in await _store!.completionEvents()) {
-      final value = downloadMap(event['payload']);
-      final transfer = PreparedTransfer.fromJson(downloadMap(value['transfer']));
-      final receipt = TransferReceipt.fromJson(downloadMap(value['receipt']));
-      final item = BooruItem.fromMap(transfer.item)..isSnatched.value = true;
-      if (SX.dbEnabled.value && settings.dbHandler.db != null) {
-        final tracked = await settings.dbHandler.getTrackedValues(item);
-        item.isFavourite.value = tracked[1];
-      }
-      final previousName = item.savedFileName;
-      item.savedFileName = receipt.filename ?? transfer.filename;
-      final source = settings.booruList.where((source) => source.name == transfer.sourceName).firstOrNull;
-      final resolver = OfflineMediaResolver.instance;
-      final currentPath = Platform.isIOS || SX.extPathOverride.value.isEmpty
-          ? await ServiceHandler.getPicturesDir()
-          : SX.extPathOverride.value;
-      final sameDestination = transfer.destination.path == currentPath;
-      final storageIdentity =
-          transfer.destination.storageIdentity ??
-          (sameDestination
-              ? resolver.storageIdentity
-              : '${transfer.destination.isSaf ? 'saf' : 'file'}:${transfer.destination.path}');
-      if (transfer.overwrite && source != null) {
-        OfflineCache.beginClear();
-        try {
-          for (final name in {previousName, item.savedFileName}) {
-            item.savedFileName = name;
-            await resolver.invalidateCopies(item, source, storageIdentity);
-            await OfflineThumbnailService.instance.invalidate(item, source, storageIdentity);
+    final saved = <String, String>{};
+    try {
+      for (final event in await _store!.completionEvents()) {
+        final value = downloadMap(event['payload']);
+        final transfer = PreparedTransfer.fromJson(downloadMap(value['transfer']));
+        final receipt = TransferReceipt.fromJson(downloadMap(value['receipt']));
+        final item = BooruItem.fromMap(transfer.item)..isSnatched.value = true;
+        if (transfer.overwrite && SX.dbEnabled.value && settings.dbHandler.db != null) {
+          // Recover the prior saved filename for cache invalidation.
+          await settings.dbHandler.getTrackedValues(item);
+        }
+        final previousName = item.savedFileName;
+        item.savedFileName = receipt.filename ?? transfer.filename;
+        final source = settings.booruList.where((source) => source.name == transfer.sourceName).firstOrNull;
+        final resolver = OfflineMediaResolver.instance;
+        final currentPath = Platform.isIOS || SX.extPathOverride.value.isEmpty
+            ? await ServiceHandler.getPicturesDir()
+            : SX.extPathOverride.value;
+        final sameDestination = transfer.destination.path == currentPath;
+        final storageIdentity =
+            transfer.destination.storageIdentity ??
+            (sameDestination
+                ? resolver.storageIdentity
+                : '${transfer.destination.isSaf ? 'saf' : 'file'}:${transfer.destination.path}');
+        if (transfer.overwrite && source != null) {
+          OfflineCache.beginClear();
+          try {
+            for (final name in {previousName, item.savedFileName}) {
+              item.savedFileName = name;
+              await resolver.invalidateCopies(item, source, storageIdentity);
+              await OfflineThumbnailService.instance.invalidate(item, source, storageIdentity);
+            }
+          } finally {
+            item.savedFileName = receipt.filename ?? transfer.filename;
+            OfflineCache.endClear();
           }
-        } finally {
-          item.savedFileName = receipt.filename ?? transfer.filename;
-          OfflineCache.endClear();
+        }
+        if (SX.dbEnabled.value && settings.dbHandler.db != null) {
+          await settings.dbHandler.updateBooruItem(item, BooruUpdateMode.download);
+        }
+        saved[BooruItem.postIdentity(item.postURL)] = item.savedFileName!;
+        if (transfer.destination.isSaf) {
+          SAFFileCache.instance.onFileCreated(item.savedFileName!, safUri: transfer.destination.path);
+        }
+        if (sameDestination && source != null) {
+          try {
+            await OfflineThumbnailService.instance.generateAfterSave(item, source);
+          } catch (_) {
+            /* Saved file remains complete if thumbnail preparation fails. */
+          }
+        }
+        await onCompleted?.call(transfer, receipt);
+        await _store!.acknowledgeEvents([event['id'] as String]);
+      }
+    } finally {
+      if (saved.isNotEmpty) {
+        for (final tab in SearchHandler.instance.tabs) {
+          var changed = false;
+          for (final shown in tab.booruHandler.fetched) {
+            final name = saved[BooruItem.postIdentity(shown.postURL)];
+            if (name == null) continue;
+            shown.isSnatched.value = true;
+            shown.savedFileName = name;
+            changed = true;
+          }
+          if (changed) tab.booruHandler.refilterAll();
         }
       }
-      if (SX.dbEnabled.value && settings.dbHandler.db != null) {
-        await settings.dbHandler.updateBooruItem(item, BooruUpdateMode.local);
-      }
-      for (final tab in SearchHandler.instance.tabs) {
-        for (final shown in tab.booruHandler.fetched.where((e) => e.postURL == item.postURL)) {
-          shown.isSnatched.value = true;
-          shown.savedFileName = item.savedFileName;
-        }
-        if (tab.booruHandler.fetched.any((shown) => shown.postURL == item.postURL)) {
-          tab.booruHandler.refilterAll();
-        }
-      }
-      if (transfer.destination.isSaf) {
-        SAFFileCache.instance.onFileCreated(item.savedFileName!, safUri: transfer.destination.path);
-      }
-      if (sameDestination && source != null) {
-        try {
-          await OfflineThumbnailService.instance.generateAfterSave(item, source);
-        } catch (_) {
-          /* Saved file remains complete if thumbnail preparation fails. */
-        }
-      }
-      await onCompleted?.call(transfer, receipt);
-      await _store!.acknowledgeEvents([event['id'] as String]);
     }
   }
 
@@ -568,7 +580,12 @@ class SnatchHandler with WidgetsBindingObserver {
         id: id,
         title: booru.name ?? '',
         requestedCount: booruItems.length,
-        policy: {'notifications': SX.downloadNotifications.value},
+        // A combined alert must respect every contributing source's opt-out.
+        policy: {
+          'notifications': booruItems.every(
+            (item) => SX.downloadNotifications.valueForBooru((sourceFor?.call(item) ?? booru).name),
+          ),
+        },
       );
       await _store!.enqueueAtomic(spec, (offset, executor) async {
         Future<String> cookies(String url) => configuration.cookies(url, executor: executor);
@@ -640,7 +657,11 @@ class SnatchHandler with WidgetsBindingObserver {
     final selected = sources ?? [booru];
     final policies = <String, dynamic>{};
     for (final source in selected) {
-      policies[source.name ?? ''] = {...configuration.policy(source.name ?? ''), 'quality': ?quality};
+      policies[source.name ?? ''] = {
+        ...configuration.policy(source.name ?? ''),
+        'sourceKey': sourceIdentity(source),
+        'quality': ?quality,
+      };
     }
     final id = const Uuid().v4();
     await _store!.createBatch(
@@ -655,7 +676,7 @@ class SnatchHandler with WidgetsBindingObserver {
           'sources': policies,
           'overwrite': overwrite,
           'delayMs': cooldown,
-          'notifications': SX.downloadNotifications.value,
+          'notifications': selected.every((source) => SX.downloadNotifications.valueForBooru(source.name)),
         },
       ),
     );
@@ -669,15 +690,20 @@ class SnatchHandler with WidgetsBindingObserver {
 
   Future<void> _command(String command, {String? taskId, String? batchId}) async {
     await initialize();
-    if (command == 'clear' && Platform.isIOS) {
-      while (true) {
-        final batches = await _store!.clearableBatches(batchId: batchId);
-        if (batches.isEmpty) break;
-        for (final batch in batches) {
-          await downloadPlatform.invokeMethod<void>('forgetBatch', {'batchId': batch['id']});
-          await _store!.command('clear', batchId: batch['id'] as String);
+    if (command == 'clear') {
+      if (!Platform.isIOS) {
+        await _store!.command('clear', batchId: batchId);
+      } else {
+        while (true) {
+          final batches = await _store!.clearableBatches(batchId: batchId);
+          if (batches.isEmpty) break;
+          for (final batch in batches) {
+            await downloadPlatform.invokeMethod<void>('forgetBatch', {'batchId': batch['id']});
+            await _store!.command('clear', batchId: batch['id'] as String);
+          }
         }
       }
+      await _store!.drainCleanup((await DownloadPaths.open()).clearTaskFiles);
       await refresh();
       return;
     }

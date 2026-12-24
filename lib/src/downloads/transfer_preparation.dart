@@ -46,6 +46,7 @@ Future<PreparedTransfer> prepareTransfer({
     headers['Hydrus-Client-API-Access-Key'] = source.apiKey!;
   }
   final itemJson = Map<String, dynamic>.from(item.toJson())
+    ..['postURL'] = BooruItem.postIdentity(item.postURL)
     ..['fileNameExtras'] = item.fileNameExtras
     ..['serverId'] = item.serverId
     ..['md5String'] = item.md5String
@@ -53,7 +54,9 @@ Future<PreparedTransfer> prepareTransfer({
     ..['rating'] = item.rating
     ..['needsDetail'] = item.mediaType.value == MediaType.needToLoadItem
     ..['fileSize'] = item.fileSize;
-  itemJson['downloadPostId'] = source.type?.isInkBunny == true ? item.serverId?.split('_').first : item.postURL;
+  itemJson['downloadPostId'] = source.type?.isInkBunny == true
+      ? item.serverId?.split('_').first
+      : BooruItem.postIdentity(item.postURL);
   final transport = configuration.transportFor(source.name ?? '');
   final proxyType = transport['proxyType'] as String? ?? 'direct';
   return PreparedTransfer(
