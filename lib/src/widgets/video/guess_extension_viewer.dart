@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import 'package:dio/dio.dart';
@@ -6,7 +8,9 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/booru_item.dart';
+import 'package:lolisnatcher/src/services/offline_media_resolver.dart';
 import 'package:lolisnatcher/src/utils/dio_network.dart';
+import 'package:lolisnatcher/src/utils/tools.dart';
 import 'package:lolisnatcher/src/widgets/thumbnail/thumbnail.dart';
 
 class GuessExtensionViewer extends StatefulWidget {
@@ -43,18 +47,60 @@ class _GuessExtensionViewerState extends State<GuessExtensionViewer> {
     super.dispose();
   }
 
+  String? _headerExtension(List<int> bytes) {
+    final header = String.fromCharCodes(bytes);
+    if (header.startsWith('GIF87a') || header.startsWith('GIF89a')) return 'gif';
+    if (header.startsWith('\x89PNG')) return 'png';
+    if (header.startsWith('\xff\xd8\xff')) return 'jpg';
+    if (header.startsWith('\x1a\x45\xdf\xa3')) return 'webm';
+    if (header.length >= 12 && header.startsWith('RIFF') && header.startsWith('WEBP', 8)) return 'webp';
+    if (header.length >= 12 && header.startsWith('ftyp', 4)) {
+      return const {'avif', 'avis'}.contains(header.substring(8, 12)) ? 'avif' : 'mp4';
+    }
+    return null;
+  }
+
+  Future<bool> _tryLocal(BooruItem item, CancelToken token) async {
+    if (item.isSnatched.value != true) return false;
+    final resolution = await OfflineMediaResolver.instance.resolve(item, widget.booru);
+    final file = resolution.file;
+    if (file == null || !mounted || token.isCancelled) return false;
+    String? extension;
+    try {
+      final reader = await file.open();
+      try {
+        extension = _headerExtension(await reader.read(32));
+      } finally {
+        await reader.close();
+      }
+    } on FileSystemException {
+      return false;
+    }
+    if (!mounted || token.isCancelled || !identical(widget.item, item)) return false;
+    extension ??= Tools.getFileExt(resolution.fileName ?? '').toLowerCase();
+    final detected = MediaType.fromExtension(extension);
+    final type = detected.isVideo || detected.isImageOrAnimation ? detected : item.possibleMediaType.value;
+    if (type == null || !(type.isImageOrAnimation || type.isVideo)) return false;
+    if (detected == type) item.fileExt = extension;
+    widget.onMediaTypeGuessed(type);
+    return true;
+  }
+
   Future<void> startGuessing() async {
+    final item = widget.item;
+    cancelToken?.cancel();
+    final token = cancelToken = CancelToken();
+    if (await _tryLocal(item, token) || !mounted || token.isCancelled || !identical(widget.item, item)) return;
     // check mimetype of original file url
     try {
       failed = false;
-      cancelToken?.cancel();
-      cancelToken = CancelToken();
       currentExtension = 'head content-type';
       safeSetState();
       final mimeRes = await DioNetwork.head(
         widget.item.fileURL,
-        cancelToken: cancelToken,
+        cancelToken: token,
       );
+      if (!mounted || token.isCancelled || !identical(widget.item, item)) return;
       if (mimeRes.statusCode == 200) {
         if (mimeRes.headers['content-type'] != null) {
           final contentType = mimeRes.headers['content-type']?[0];
@@ -97,6 +143,7 @@ class _GuessExtensionViewerState extends State<GuessExtensionViewer> {
     }
 
     for (final String extension in possibleExtensions) {
+      if (!mounted || token.isCancelled || !identical(widget.item, item)) return;
       try {
         currentExtension = extension;
         safeSetState();
@@ -106,9 +153,10 @@ class _GuessExtensionViewerState extends State<GuessExtensionViewer> {
         // HEAD request, because we don't need the actual file, just its status code
         final res = await DioNetwork.head(
           '${widget.item.fileURL.replaceAll(RegExp(r'\.\w+$'), '')}.$extension',
-          cancelToken: cancelToken,
+          cancelToken: token,
         );
 
+        if (!mounted || token.isCancelled || !identical(widget.item, item)) return;
         if (res.statusCode == 200) {
           widget.item.fileURL = '${widget.item.fileURL.replaceAll(RegExp(r'\.\w+$'), '')}.$extension';
           widget.onMediaTypeGuessed(MediaType.fromExtension(extension));
@@ -122,6 +170,7 @@ class _GuessExtensionViewerState extends State<GuessExtensionViewer> {
         continue;
       }
     }
+    if (!mounted || token.isCancelled || !identical(widget.item, item)) return;
     failed = true;
     safeSetState();
   }

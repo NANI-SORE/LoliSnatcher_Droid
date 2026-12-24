@@ -267,6 +267,11 @@ class BooruItem extends Equatable {
       serverId: row['serverId'],
       savedFileName: _nullableString(row['savedFileName']),
     );
+    if (item.mediaType.value.isUnknown || item.mediaType.value.isNeedToGuess) {
+      item.possibleMediaType.value = MediaType.values
+          .where((type) => (type.isVideo || type.isImageOrAnimation) && type.toJson() == row['mediaType'])
+          .firstOrNull;
+    }
     item.isFavourite.value = Tools.intToBool(row['isFavourite']);
     item.isSnatched.value = Tools.intToBool(row['isSnatched']);
     return item;
