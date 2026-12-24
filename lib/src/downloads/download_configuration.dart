@@ -32,6 +32,20 @@ class DownloadPaths {
   String get database => p.join(root, 'downloads.db');
   String partial(String id) => p.join(root, 'staging', '$id.part');
   String journal(String id) => p.join(root, 'publication', '$id.json');
+  Future<void> clearTaskFiles(String id) async {
+    if (!RegExp(r'^[a-zA-Z0-9_-]+$').hasMatch(id)) return;
+    final saf = p.join(root, 'saf-$id.json');
+    for (final path in [
+      partial(id),
+      journal(id),
+      '${journal(id)}.tmp',
+      if (Platform.isAndroid) ...[saf, '$saf.bak', '$saf.new'],
+    ]) {
+      final file = File(path);
+      if (await file.exists()) await file.delete();
+    }
+  }
+
   static Future<DownloadPaths> open() async {
     final root = Platform.isAndroid || Platform.isIOS
         ? (await downloadPlatform.invokeMethod<String>('runtimeDirectory'))!

@@ -38,9 +38,14 @@ class DownloadDiscovery {
     final spec = DownloadBatchSpec.fromJson(downloadMap(row['spec']));
     final checkpoint = DiscoveryCheckpoint.fromJson(downloadMap(row['checkpoint']));
     final children = downloadMap(checkpoint.extra['children']);
+    final policies = downloadMap(spec.policy['sources']);
     final sources = spec.sourceNames.map((name) {
       final source = configuration.source(name);
       if (source == null) throw const DownloadBlocked('sourceMissing');
+      // Older name-only checkpoints cannot establish the previous account.
+      if (downloadMap(policies[name])['sourceKey'] != sourceIdentity(source)) {
+        throw const DownloadBlocked('configurationChanged');
+      }
       return source;
     }).toList();
     if (sources.isEmpty) throw const DownloadBlocked('sourceMissing');
@@ -99,7 +104,6 @@ class DownloadDiscovery {
             item = loaded.item!;
           }
           if (!handler.eligibleForDownload(item, traversal: source)) continue;
-          final policies = downloadMap(spec.policy['sources']);
           final output = downloadMap(
             policies[source.type?.isFavouritesOrDownloads == true ? source.name : entry.source.name],
           );
@@ -144,7 +148,9 @@ class DownloadDiscovery {
     } else if (source.type?.isFavouritesOrDownloads == true) {
       if (settings.dbHandler.db == null) throw const DownloadBlocked('databaseUnavailable');
       // Random ordering cannot form a recoverable offset-based traversal.
-      if (query.contains('order:random')) throw const DownloadBlocked('randomDiscovery');
+      if (query.toLowerCase().split(RegExp(r'\s+')).any(const {'order:random', 'sort:random'}.contains)) {
+        throw const DownloadBlocked('randomDiscovery');
+      }
       items = await settings.dbHandler.searchDB(
         query,
         '${(checkpoint.page - 1) * 100}',

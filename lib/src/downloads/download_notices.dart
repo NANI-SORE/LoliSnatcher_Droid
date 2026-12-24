@@ -19,13 +19,18 @@ class DownloadNotices {
     final batches = await store.batches(offset: _offset);
     _offset = batches.length == 100 ? _offset + 100 : 0;
     for (final batch in batches) {
+      if (batch['state'] == 'cancelled') continue;
       final spec = DownloadBatchSpec.fromJson(downloadMap(batch['spec']));
       if (spec.policy['notifications'] == false) continue;
-      final causes = (await store.db.rawQuery(
-        "SELECT DISTINCT error FROM tasks WHERE batchId = ? AND state IN ('failed','needsAction') AND error IS NOT NULL",
-        [batch['id']],
-      )).map((row) => row['error']! as String).toSet();
-      if (batch['discoveryState'] == 'needsAction' && batch['error'] != null) causes.add(batch['error'] as String);
+      final causes = batch['failed'] == 0
+          ? <String>{}
+          : (await store.db.rawQuery(
+              "SELECT DISTINCT error FROM tasks WHERE batchId = ? AND state IN ('failed','needsAction') AND error IS NOT NULL",
+              [batch['id']],
+            )).map((row) => row['error']! as String).toSet();
+      if (batch['discoveryDone'] == 0 && batch['discoveryState'] == 'needsAction' && batch['error'] != null) {
+        causes.add(batch['error'] as String);
+      }
       final complete =
           batch['discoveryDone'] == 1 &&
           batch['running'] == 0 &&

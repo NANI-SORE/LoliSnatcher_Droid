@@ -392,8 +392,14 @@ object DownloadHost {
                         db.beginTransaction()
                         try {
                             val state = if (command == "cancel") "cancelled" else "paused"
-                            db.execSQL("UPDATE batches SET state = ?, generation = generation + 1", arrayOf(state))
-                            db.execSQL("UPDATE tasks SET state = ?, generation = generation + 1 WHERE state NOT IN ('completed','skipped','cancelled','finalizing')", arrayOf(state))
+                            val pauseGuard = if (command == "pause") " AND state NOT IN ('failed','needsAction','paused')" else ""
+                            db.execSQL("UPDATE tasks SET state = ?, generation = generation + 1 WHERE state NOT IN ('completed','skipped','cancelled','finalizing')" + pauseGuard, arrayOf(state))
+                            db.execSQL("""
+                                UPDATE batches SET state = ?, generation = generation + 1,
+                                  discoveryDone = CASE WHEN ? = 'cancelled' THEN 1 ELSE discoveryDone END
+                                WHERE state != 'cancelled' AND (discoveryDone = 0 OR EXISTS
+                                  (SELECT 1 FROM tasks WHERE tasks.batchId = batches.id AND tasks.state = ?))
+                            """.trimIndent(), arrayOf(state, state, state))
                             db.setTransactionSuccessful()
                         } finally { db.endTransaction() }
                     }

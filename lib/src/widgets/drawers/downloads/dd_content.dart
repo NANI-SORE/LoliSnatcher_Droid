@@ -259,7 +259,10 @@ class _DDContentState extends State<DDContent> {
     final done = batchCount(batch, 'saved') + batchCount(batch, 'skipped') + batchCount(batch, 'cancelled');
     final failed = batchCount(batch, 'failed');
     final finding = batchFinding(batch);
-    final paused = batch['state'] == 'paused' || batchCount(batch, 'paused') > 0;
+    final paused =
+        batch['state'] == 'paused' ||
+        (batch['discoveryDone'] == 0 && batch['discoveryState'] == 'paused') ||
+        batchCount(batch, 'paused') > 0;
     final pending = batchPending(batch);
     final discoveryError = batch['discoveryState'] == 'needsAction' && batch['discoveryDone'] == 0;
     final live = (widget.controller.snatchHandler.summary['activeTasks'] as List? ?? [])

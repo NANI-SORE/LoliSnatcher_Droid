@@ -23,7 +23,7 @@ import 'package:lolisnatcher/src/utils/tools.dart';
 /// https://pub.dev/packages/sqflite_common_ffi
 ///////////////////////////////////////////////////////////////
 
-enum BooruUpdateMode { local, urlUpdate, sync }
+enum BooruUpdateMode { local, urlUpdate, sync, download }
 
 class DBHandler {
   DBHandler();
@@ -194,12 +194,16 @@ class DBHandler {
           item.postURL,
           item.mediaType.toJson(),
           Tools.boolToInt(item.isSnatched.value == true),
-          Tools.boolToInt(item.isFavourite.value == true),
+          Tools.boolToInt(mode != BooruUpdateMode.download && item.isFavourite.value == true),
         ],
       );
       itemID = result?.toString();
       await updateTags(item.tagsList.map((t) => t.fullString).toList(), itemID);
       resultStr = 'Inserted';
+    } else if (mode == BooruUpdateMode.download) {
+      // Only a favourite action owns isFavourite, including concurrent toggles.
+      await db?.rawUpdate('UPDATE BooruItem SET isSnatched = 1 WHERE id = ?', [itemID]);
+      resultStr = 'Updated';
     } else if (mode == BooruUpdateMode.local) {
       await db?.rawUpdate(
         'UPDATE BooruItem SET isSnatched = ?, isFavourite = ? WHERE id = ?',

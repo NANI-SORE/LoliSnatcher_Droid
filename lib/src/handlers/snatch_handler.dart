@@ -100,6 +100,7 @@ class SnatchHandler with WidgetsBindingObserver {
     final paths = await DownloadPaths.open();
     _store = await DownloadStore.open(paths.database);
     _notices = DownloadNotices(_store!);
+    await _store!.drainCleanup(paths.clearTaskFiles);
     final configuration = await DownloadConfiguration.capture();
     await configuration.attachCookies(_store!.db, seed: true);
     await configuration.save();
@@ -124,7 +125,9 @@ class SnatchHandler with WidgetsBindingObserver {
         await _store!.putPreset(preset['id'] as String, preset['name'] as String, downloadMap(preset['payload']));
       }
     }
-    _poller = Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(refresh()));
+    _poller = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      if (active.value || timer.tick % 8 == 0) unawaited(refresh());
+    });
     SettingsHandler.instance.onDownloadConfigurationChanged = _configurationChanged;
     await refresh();
   }
@@ -209,24 +212,25 @@ class SnatchHandler with WidgetsBindingObserver {
     if (!_foreground) return;
     final settings = SettingsHandler.instance;
     final acknowledged = <String>[];
+    final completedPosts = <String>{};
     for (final event in await _store!.completionEvents()) {
       final value = downloadMap(event['payload']);
       final transfer = PreparedTransfer.fromJson(downloadMap(value['transfer']));
       final receipt = TransferReceipt.fromJson(downloadMap(value['receipt']));
       final item = BooruItem.fromMap(transfer.item)..isSnatched.value = true;
       if (SX.dbEnabled.value && settings.dbHandler.db != null) {
-        final tracked = await settings.dbHandler.getTrackedValues(item);
-        item.isFavourite.value = tracked[1];
-        await settings.dbHandler.updateBooruItem(item, BooruUpdateMode.local);
+        await settings.dbHandler.updateBooruItem(item, BooruUpdateMode.download);
       }
-      for (final tab in SearchHandler.instance.tabs) {
-        for (final shown in tab.booruHandler.fetched.where((e) => e.postURL == item.postURL)) {
-          shown.isSnatched.value = true;
-        }
-      }
+      completedPosts.add(item.postURL);
       SAFFileCache.instance.onFileCreated(receipt.filename ?? transfer.filename);
       await onCompleted?.call(transfer, receipt);
       acknowledged.add(event['id'] as String);
+    }
+    if (acknowledged.isEmpty) return;
+    for (final tab in SearchHandler.instance.tabs) {
+      for (final shown in tab.booruHandler.fetched) {
+        if (completedPosts.contains(shown.postURL)) shown.isSnatched.value = true;
+      }
     }
     await _store!.acknowledgeEvents(acknowledged);
   }
@@ -335,7 +339,12 @@ class SnatchHandler with WidgetsBindingObserver {
         id: id,
         title: booru.name ?? '',
         requestedCount: booruItems.length,
-        policy: {'notifications': SX.downloadNotifications.value},
+        // A combined alert must respect every contributing source's opt-out.
+        policy: {
+          'notifications': booruItems.every(
+            (item) => SX.downloadNotifications.valueForBooru((sourceFor?.call(item) ?? booru).name),
+          ),
+        },
       );
       await _store!.enqueueAtomic(spec, (offset, executor) async {
         Future<String> cookies(String url) => configuration.cookies(url, executor: executor);
@@ -407,7 +416,11 @@ class SnatchHandler with WidgetsBindingObserver {
     final selected = sources ?? [booru];
     final policies = <String, dynamic>{};
     for (final source in selected) {
-      policies[source.name ?? ''] = {...configuration.policy(source.name ?? ''), 'quality': ?quality};
+      policies[source.name ?? ''] = {
+        ...configuration.policy(source.name ?? ''),
+        'sourceKey': sourceIdentity(source),
+        'quality': ?quality,
+      };
     }
     final id = const Uuid().v4();
     await _store!.createBatch(
@@ -422,7 +435,7 @@ class SnatchHandler with WidgetsBindingObserver {
           'sources': policies,
           'overwrite': overwrite,
           'delayMs': cooldown,
-          'notifications': SX.downloadNotifications.value,
+          'notifications': selected.every((source) => SX.downloadNotifications.valueForBooru(source.name)),
         },
       ),
     );
@@ -436,15 +449,20 @@ class SnatchHandler with WidgetsBindingObserver {
 
   Future<void> _command(String command, {String? taskId, String? batchId}) async {
     await initialize();
-    if (command == 'clear' && Platform.isIOS) {
-      while (true) {
-        final batches = await _store!.clearableBatches(batchId: batchId);
-        if (batches.isEmpty) break;
-        for (final batch in batches) {
-          await downloadPlatform.invokeMethod<void>('forgetBatch', {'batchId': batch['id']});
-          await _store!.command('clear', batchId: batch['id'] as String);
+    if (command == 'clear') {
+      if (!Platform.isIOS) {
+        await _store!.command('clear', batchId: batchId);
+      } else {
+        while (true) {
+          final batches = await _store!.clearableBatches(batchId: batchId);
+          if (batches.isEmpty) break;
+          for (final batch in batches) {
+            await downloadPlatform.invokeMethod<void>('forgetBatch', {'batchId': batch['id']});
+            await _store!.command('clear', batchId: batch['id'] as String);
+          }
         }
       }
+      await _store!.drainCleanup((await DownloadPaths.open()).clearTaskFiles);
       await refresh();
       return;
     }

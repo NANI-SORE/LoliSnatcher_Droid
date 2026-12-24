@@ -40,6 +40,7 @@ class DownloadRuntime {
   String? _lastRuntimeError;
   bool _settingsReleased = false;
   int _nativeBatchOffset = 0;
+  bool _idle = false;
   bool _foreground = true;
   bool get foreground => _foreground;
   set foreground(bool value) {
@@ -52,8 +53,12 @@ class DownloadRuntime {
   Future<void> start({bool enabled = true}) async {
     await store.recover(nativeTransfers: Platform.isIOS);
     _enabled = enabled;
-    _timer ??= Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(pump()));
+    _timer ??= Timer.periodic(const Duration(milliseconds: 500), _tick);
     await pump();
+  }
+
+  void _tick(Timer timer) {
+    if (!_idle || timer.tick % 8 == 0) unawaited(pump());
   }
 
   Future<void> suspend() async {
@@ -82,7 +87,9 @@ class DownloadRuntime {
       }
     }
     _enabled = true;
-    _timer ??= Timer.periodic(const Duration(milliseconds: 500), (_) => unawaited(pump()));
+    _idle = false;
+    _nativeBatchOffset = 0;
+    _timer ??= Timer.periodic(const Duration(milliseconds: 500), _tick);
   }
 
   /// Acknowledgement is a barrier: no caller can still read the settings DB.
@@ -111,7 +118,9 @@ class DownloadRuntime {
       final discovery = _discovery;
       if (discovery != null) {
         final row = await store.batch(discovery.id);
-        if (row?['state'] != 'active') discovery.token.cancel();
+        if (row?['state'] != 'active' || row?['discoveryState'] != 'active' || row?['discoveryDone'] == 1) {
+          discovery.token.cancel();
+        }
       }
       if (_enabled) {
         if (_discovery == null && (!Platform.isIOS || foreground)) {
@@ -193,7 +202,8 @@ class DownloadRuntime {
         'waitingRate',
         'discovery',
       ].fold(0, (sum, key) => sum + (summary[key] as int? ?? 0));
-      await notices.check(force: _enabled && pending == 0);
+      await notices.check(force: _enabled && pending == 0 && !_idle);
+      _idle = pending == 0;
       if (Platform.isIOS) {
         await downloadPlatform.invokeMethod<void>('discoveryProgress', {
           'selected': summary['discoverySelected'],
@@ -260,6 +270,7 @@ class DownloadRuntime {
         await store.discoveryError(
           row['id'] as String,
           code,
+          generation: row['generation'] as int,
           actionable: !transient || count >= 5,
           retryAt: retryAfter != null && retryAfter.isAfter(until)
               ? retryAfter.millisecondsSinceEpoch

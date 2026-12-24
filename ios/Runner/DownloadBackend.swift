@@ -223,7 +223,7 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
           case "releaseSite":
             self.externalLeases.remove("site:\(args["site"] ?? "")")
             self.externalLeases.remove("host:\(args["host"] ?? "")")
-            let floor = try ledger.record("nativeFloor")?["seconds"] as? Double ?? 1
+            let floor = max(1, (args["delayMs"] as? Double ?? 1000) / 1000)
             try ledger.deferUntil(["nativeGlobal"], Date().timeIntervalSince1970 + floor)
             self.pump()
           case "alert":
@@ -272,8 +272,6 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
     var row: [String: Any] = ["id": id, "taskId": taskId, "attemptId": attempt,
       "batchId": payload["batchId"] ?? "", "site": site, "host": host, "state": "queued", "payload": payload,
       "generation": intent["generation"] ?? 0, "attempts": max(0, (intent["attempts"] as? Int ?? 1) - 1), "due": 0.0]
-    let floor = try ledger.record("nativeFloor")?["seconds"] as? Double ?? 1
-    try ledger.save(["id": "nativeFloor", "seconds": max(floor, (payload["cooldownMs"] as? Double ?? 1000) / 1000)], kind: "policy")
     // A retry of publication reuses durable bytes and receipts from the
     // preceding attempt; it does not create another URLSession transfer.
     let old = try ledger.records("kind = 'transfer' AND json_extract(payload,'$.taskId') = ?", [taskId])
@@ -504,9 +502,8 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
             }
           }
           let payload = row["payload"] as? [String: Any] ?? [:]
-          let floor = try ledger.record("nativeFloor")?["seconds"] as? Double ?? 1
           try ledger.deferUntil(["site:\(row["site"] ?? "")", "host:\(row["host"] ?? "")", "nativeGlobal"],
-            Date().timeIntervalSince1970 + max(floor, (payload["cooldownMs"] as? Double ?? 1000) / 1000))
+            Date().timeIntervalSince1970 + max(1, (payload["cooldownMs"] as? Double ?? 1000) / 1000))
           if let error = error, row["state"] as? String == "downloading" {
             if let data = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
               try data.write(to: self.root.appendingPathComponent("\(id).resume"), options: .atomic)
@@ -679,7 +676,7 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
         publishing.remove(id)
       }
     } catch {
-      if let failure = error as? DownloadError, failure == .invalidContent {
+      if let failure = error as? DownloadError, failure == .invalidContent || failure == .authentication {
         if let staged = row["staged"] as? String, staged == root.appendingPathComponent("\(id).complete").path {
           try? FileManager.default.removeItem(atPath: staged)
           row.removeValue(forKey: "staged")
