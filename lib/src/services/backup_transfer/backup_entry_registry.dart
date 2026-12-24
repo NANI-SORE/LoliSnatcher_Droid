@@ -731,9 +731,13 @@ class BackupEntryRegistry {
       final booru = Booru.fromMap(Map<String, dynamic>.from(raw as Map));
       final originalName = booru.name!;
       final match = existing.where((item) => item.name?.toLowerCase() == booru.name!.toLowerCase()).firstOrNull;
-      if ((match != null && (match.baseURL != booru.baseURL || match.type != booru.type)) ||
+      final differentAccount =
+          match != null &&
+          ((match.userID ?? '').trim() != (booru.userID ?? '').trim() ||
+              ((match.userID ?? '').trim().isEmpty && (match.apiKey ?? '') != (booru.apiKey ?? '')));
+      if ((match != null && (match.baseURL != booru.baseURL || match.type != booru.type || differentAccount)) ||
           (match == null && used.contains(booru.name!.toLowerCase()))) {
-        // Preserve both profiles when a filename represents another server.
+        // Preserve both profiles when the name represents a different server or account.
         final original = booru.name!;
         var suffix = 2;
         while (used.contains(booru.name!.toLowerCase()) ||
@@ -953,6 +957,27 @@ class BackupEntryRegistry {
     }
   }
 
+  // Hydrus browsing historically embedded credentials in stored URLs. Keep
+  // all other query components byte-for-byte, including encoded file IDs.
+  String _portableMediaUrl(String value) {
+    final query = value.indexOf('?');
+    if (query < 0) return value;
+    final fragment = value.indexOf('#', query);
+    final fields = value.substring(query + 1, fragment < 0 ? null : fragment).split('&');
+    final kept = fields.where((field) {
+      final name = field.split('=').first;
+      try {
+        return Uri.decodeQueryComponent(name).toLowerCase() != 'hydrus-client-api-access-key';
+      } on FormatException {
+        return true;
+      }
+    }).toList();
+    if (kept.length == fields.length) return value;
+    return value.substring(0, query) +
+        (kept.isEmpty ? '' : '?${kept.join('&')}') +
+        (fragment < 0 ? '' : value.substring(fragment));
+  }
+
   Future<File> _exportFlaggedFile({required bool isDownloads, required BackupExportOptions options}) async {
     if (options.startIndex < 0) throw const FormatException('Negative library start index');
     final file = await _temporaryFile('json');
@@ -969,6 +994,10 @@ class BackupEntryRegistry {
           if (batch.isEmpty) break;
           for (final row in batch) {
             final json = row.item.toJson();
+            for (final key in const ['fileURL', 'postURL', 'sampleURL', 'thumbnailURL']) {
+              final value = json[key];
+              if (value is String) json[key] = _portableMediaUrl(value);
+            }
             json['tags'] = row.item.tagsList.map((tag) => tag.fullString).toList();
             if (!isDownloads) json['isSnatched'] = false;
             final encoded = utf8.encode(jsonEncode(json));

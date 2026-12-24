@@ -1731,7 +1731,7 @@ class TabBackup {
       if (fields.length < 2 ||
           fields.length > 3 ||
           fields[0].isEmpty ||
-          (fields.length == 3 && fields[2] != 'selected' && fields[2].isNotEmpty)) {
+          (fields.length == 3 && fields[2] != 'selected' && fields[2] != 'tab' && fields[2].isNotEmpty)) {
         throw const FormatException('Invalid legacy tab record');
       }
       return TabBackup(booru: fields[0], tags: fields[1], selected: fields.length == 3 && fields[2] == 'selected');
