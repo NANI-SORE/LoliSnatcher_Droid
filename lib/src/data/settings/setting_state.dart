@@ -238,10 +238,6 @@ class SettingState<T> {
       setValue(newValue, debounceSave: debounceSave);
     } else {
       final validated = def.validate?.call(newValue) ?? newValue;
-      if (valuesEqual(validated, globalValue)) {
-        removeOverrideFor(editingBooru, save: BooruEditingScope.autosaveOf(context));
-        return;
-      }
       setOverrideFor(
         editingBooru,
         validated,
@@ -413,7 +409,8 @@ class _EffectiveValueNotifier<T> extends ValueNotifier<T> {
 
 /// Format a setting value for display in a badge label.
 /// Keeps it short — truncates long strings.
-String _formatValue(BuildContext context, dynamic value) {
+String _formatValue(BuildContext context, SettingState<dynamic> state, dynamic value) {
+  if (state.def.isSensitive) return value == '' ? context.loc.tabs.empty : '••••••••';
   if (value is bool) return value ? context.loc.yes : context.loc.no;
   if (value is ThemeMode) return context.loc['settings.theme.${value.name}'];
   if (value is SettingsEnum) return value.locName;
@@ -496,11 +493,11 @@ class _GlobalOverridesChip extends StatelessWidget {
   String label(BuildContext context) {
     if (entries.length == 1) {
       final entry = entries.first;
-      return '${entry.key}: ${_formatValue(context, entry.value)}';
+      return '${entry.key}: ${_formatValue(context, state, entry.value)}';
     }
 
     final first = entries.first;
-    return '${first.key}: ${_formatValue(context, first.value)}, +${entries.length - 1}';
+    return '${first.key}: ${_formatValue(context, state, first.value)}, +${entries.length - 1}';
   }
 
   Future<void> _openOverride(BuildContext context, BuildContext dialogContext, String booruName) async {
@@ -545,7 +542,7 @@ class _GlobalOverridesChip extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Text(
-                      _formatValue(context, entry.value),
+                      _formatValue(context, state, entry.value),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -654,7 +651,7 @@ class _BooruOverrideWrapper extends StatelessWidget {
         return SettingChromeScope(
           chip: hasOverride
               ? _OverrideBadge(
-                  globalValueLabel: _formatValue(context, globalValue),
+                  globalValueLabel: _formatValue(context, state, globalValue),
                   onReset: () => state.removeOverrideFor(
                     booruName,
                     save: BooruEditingScope.autosaveOf(context),

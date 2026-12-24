@@ -46,6 +46,8 @@ class SettingDef<T> {
   /// Type-safe enum key used for registration and lookup.
   final SettingKey key;
 
+  bool get isSensitive => key == SettingKey.proxyPassword;
+
   /// Returns the default value. A function (not a plain value) to support
   /// platform-specific defaults (e.g., different column counts on desktop vs mobile).
   final T Function() getDefaultValue;
