@@ -19,9 +19,29 @@ class ShareStaging {
     if (cacheRoot.isEmpty) throw const FileSystemException('Cache directory unavailable');
     final root = Directory(p.join(cacheRoot, folderName));
     await root.create(recursive: true);
+    await _prune(root);
+    final directory = await root.createTemp('share_');
+    _activePaths.add(directory.path);
+    return ShareStaging._(directory);
+  }
+
+  static Future<void> cleanExpired() async {
+    try {
+      final cacheRoot = await ServiceHandler.getCacheDir();
+      if (cacheRoot.isEmpty) return;
+      final root = Directory(p.join(cacheRoot, folderName));
+      if (await root.exists()) await _prune(root);
+    } catch (_) {
+      // The next share will retry cleanup if the cache is inaccessible.
+    }
+  }
+
+  static Future<void> _prune(Directory root) async {
     final cutoff = DateTime.now().subtract(retention);
     await for (final entry in root.list(followLinks: false)) {
-      if (entry is! Directory || _activePaths.contains(entry.path)) continue;
+      if (entry is! Directory || !p.basename(entry.path).startsWith('share_') || _activePaths.contains(entry.path)) {
+        continue;
+      }
       try {
         final marker = File(p.join(entry.path, 'retained'));
         final modified = await marker.exists() ? await marker.lastModified() : (await entry.stat()).modified;
@@ -30,9 +50,6 @@ class ShareStaging {
         // A stale staging directory can be collected by the next share.
       }
     }
-    final directory = await root.createTemp('share_');
-    _activePaths.add(directory.path);
-    return ShareStaging._(directory);
   }
 
   String pathFor(int index, String fileName) => p.join(directory.path, '${index}_${p.basename(fileName)}');

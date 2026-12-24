@@ -1232,6 +1232,13 @@ class _CompareOrderThumbnailState extends State<_CompareOrderThumbnail> {
         child: FutureBuilder<ImageProvider>(
           future: providerFuture ??= _buildCompareThumbnailProvider(widget.item, widget.booru),
           builder: (context, snapshot) {
+            Widget retry() => IconButton(
+              tooltip: context.loc.retry,
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.refresh, size: 18),
+              onPressed: () => setState(() => providerFuture = null),
+            );
+            if (snapshot.hasError) return retry();
             if (!snapshot.hasData) {
               return ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -1248,12 +1255,7 @@ class _CompareOrderThumbnailState extends State<_CompareOrderThumbnail> {
             return Image(
               image: snapshot.data!,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return ColoredBox(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: const Icon(Icons.broken_image, size: 16),
-                );
-              },
+              errorBuilder: (context, error, stackTrace) => retry(),
             );
           },
         ),
@@ -1277,15 +1279,15 @@ class _ItemDataDetails {
       (label: context.loc.tagView.id, value: item.serverId),
       (label: context.loc.tagView.postURL, value: item.postURL),
       (label: context.loc.viewer.appBar.fileURL, value: item.fileURL),
-      (label: 'Sample', value: item.sampleURL),
-      (label: 'Thumbnail', value: item.thumbnailURL),
+      (label: context.loc.settings.interface.previewQualityValues.sample, value: item.sampleURL),
+      (label: context.loc.settings.interface.previewQualityValues.thumbnail, value: item.thumbnailURL),
       (label: context.loc.tagView.extension, value: item.fileExt),
-      (label: 'Type', value: item.mediaType.value.name),
+      (label: context.loc.type, value: item.mediaType.value.name),
       (label: context.loc.tagView.size, value: item.fileSize == null ? null : Tools.formatBytes(item.fileSize!, 2)),
       (label: context.loc.tagView.resolution, value: _formatDimensions(item.fileWidth, item.fileHeight)),
       (label: context.loc.tagView.rating, value: item.rating),
       (label: context.loc.tagView.score, value: item.score),
-      (label: 'Uploader ID', value: item.uploaderId),
+      (label: '${context.loc.tagView.uploader} ${context.loc.tagView.id}', value: item.uploaderId),
       (label: context.loc.tagView.uploader, value: item.uploaderName),
       (label: context.loc.tagView.posted, value: item.postDate),
       (label: context.loc.tagView.md5, value: item.md5String),
@@ -2331,6 +2333,33 @@ class _RenderedCompareViewState extends State<_RenderedCompareView> {
   }
 }
 
+/// Fit both images to a common canvas independent of the window shape.
+/// Both rendering modes and the score use exactly the same centered overlap.
+class _ComparisonLayout {
+  _ComparisonLayout(ui.Image first, ui.Image second) {
+    final bounds = Size(
+      math.max(first.width, second.width).toDouble(),
+      math.max(first.height, second.height).toDouble(),
+    );
+    final a = Size(first.width.toDouble(), first.height.toDouble());
+    final b = Size(second.width.toDouble(), second.height.toDouble());
+    final fitA = applyBoxFit(BoxFit.contain, a, bounds).destination;
+    final fitB = applyBoxFit(BoxFit.contain, b, bounds).destination;
+    overlap = Size(math.min(fitA.width, fitB.width), math.min(fitA.height, fitB.height));
+
+    Rect source(Size image, Size fit) => Alignment.center.inscribe(
+      Size(image.width * overlap.width / fit.width, image.height * overlap.height / fit.height),
+      Offset.zero & image,
+    );
+    firstSource = source(a, fitA);
+    secondSource = source(b, fitB);
+  }
+
+  late final Size overlap;
+  late final Rect firstSource;
+  late final Rect secondSource;
+}
+
 class _RenderedComparePainter extends CustomPainter {
   const _RenderedComparePainter({
     required this.first,
@@ -2353,74 +2382,30 @@ class _RenderedComparePainter extends CustomPainter {
     final bounds = Offset.zero & size;
     _drawCompareBackground(canvas, bounds, background);
 
+    final layout = _ComparisonLayout(first, second);
+    final destination = Alignment.center.inscribe(
+      applyBoxFit(BoxFit.contain, layout.overlap, size).destination,
+      bounds,
+    );
+    if (destination.isEmpty) return;
+    final paint = Paint()..filterQuality = FilterQuality.high;
     switch (mode) {
       case _RenderedCompareMode.difference:
-        final firstDestination = _containedDestination(first, size);
-        final secondDestination = _containedDestination(second, size);
-        final comparisonBounds = firstDestination.intersect(secondDestination);
-        if (comparisonBounds.isEmpty) {
-          return;
-        }
-
-        canvas.saveLayer(comparisonBounds, _differenceLayerPaint(differenceColorMode));
-        canvas.clipRect(comparisonBounds);
-        _drawImageToDestination(
-          canvas,
-          first,
-          firstDestination,
-          Paint()..filterQuality = FilterQuality.high,
-        );
-        _drawImageToDestination(
-          canvas,
-          second,
-          secondDestination,
-          Paint()
-            ..filterQuality = FilterQuality.high
-            ..blendMode = BlendMode.difference,
-        );
+        canvas.saveLayer(destination, _differenceLayerPaint(differenceColorMode));
+        canvas.clipRect(destination);
+        canvas.drawImageRect(first, layout.firstSource, destination, paint);
+        canvas.drawImageRect(second, layout.secondSource, destination, paint..blendMode = BlendMode.difference);
         canvas.restore();
       case _RenderedCompareMode.heatmap:
-        final heatmapImage = heatmap;
-        if (heatmapImage == null) {
-          return;
-        }
-        _drawContainedImage(
-          canvas,
-          heatmapImage,
-          size,
-          Paint()..filterQuality = FilterQuality.high,
+        final image = heatmap;
+        if (image == null) return;
+        canvas.drawImageRect(
+          image,
+          Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+          destination,
+          paint,
         );
     }
-  }
-
-  void _drawContainedImage(
-    Canvas canvas,
-    ui.Image image,
-    Size size,
-    Paint paint,
-  ) {
-    _drawImageToDestination(
-      canvas,
-      image,
-      _containedDestination(image, size),
-      paint,
-    );
-  }
-
-  Rect _containedDestination(ui.Image image, Size size) {
-    final fitted = applyBoxFit(
-      BoxFit.contain,
-      Size(image.width.toDouble(), image.height.toDouble()),
-      size,
-    );
-
-    return Alignment.center.inscribe(fitted.destination, Offset.zero & size);
-  }
-
-  void _drawImageToDestination(Canvas canvas, ui.Image image, Rect destination, Paint paint) {
-    final source = Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
-
-    canvas.drawImageRect(image, source, destination, paint);
   }
 
   @override
@@ -2551,138 +2536,76 @@ Future<({ui.Image image, double matchPercent})> _buildHeatmapImage(
   ui.Image second,
   VoidCallback checkCurrent,
 ) async {
+  final result = await _comparePixels(first, second, checkCurrent, heatmap: true);
+  return (
+    image: ui.decodeImageFromPixelsSync(result.output!, result.width, result.height, ui.PixelFormat.rgba8888),
+    matchPercent: result.matchPercent,
+  );
+}
+
+Future<double> _calculateMatchPercent(ui.Image first, ui.Image second, VoidCallback checkCurrent) async =>
+    (await _comparePixels(first, second, checkCurrent, heatmap: false)).matchPercent;
+
+Future<({int width, int height, Uint8List? output, double matchPercent})> _comparePixels(
+  ui.Image first,
+  ui.Image second,
+  VoidCallback checkCurrent, {
+  required bool heatmap,
+}) async {
   final firstBytes = await first.toByteData(format: ui.ImageByteFormat.rawRgba);
   checkCurrent();
   final secondBytes = await second.toByteData(format: ui.ImageByteFormat.rawRgba);
   checkCurrent();
-  if (firstBytes == null || secondBytes == null) {
-    throw StateError('Unable to read image pixels for heatmap comparison');
-  }
-
-  final (:width, :height, :firstList, :secondList) = _comparisonPixelData(
-    first: first,
-    second: second,
-    firstBytes: firstBytes,
-    secondBytes: secondBytes,
-  );
-  final output = Uint8List(width * height * 4);
+  if (firstBytes == null || secondBytes == null) throw StateError('Unable to read comparison pixels');
+  final layout = _ComparisonLayout(first, second);
+  final a = layout.firstSource;
+  final b = layout.secondSource;
+  final scale = math.min(1, 2048 / layout.overlap.longestSide);
+  final width = math.max(1, (layout.overlap.width * scale).round());
+  final height = math.max(1, (layout.overlap.height * scale).round());
+  final firstList = Uint8List.sublistView(firstBytes);
+  final secondList = Uint8List.sublistView(secondBytes);
+  final output = heatmap ? Uint8List(width * height * 4) : null;
   double intensitySum = 0;
-
+  final slice = Stopwatch()..start();
   for (var y = 0; y < height; y++) {
-    final firstY = ((y + 0.5) * first.height / height) - 0.5;
-    final secondY = ((y + 0.5) * second.height / height) - 0.5;
-
+    final v = (y + 0.5) / height;
+    final firstY = a.top + v * a.height - 0.5;
+    final secondY = b.top + v * b.height - 0.5;
     for (var x = 0; x < width; x++) {
-      final firstX = ((x + 0.5) * first.width / width) - 0.5;
-      final secondX = ((x + 0.5) * second.width / width) - 0.5;
-      final firstPixel = _sampleRgbaBilinear(firstList, first.width, first.height, firstX, firstY);
-      final secondPixel = _sampleRgbaBilinear(secondList, second.width, second.height, secondX, secondY);
-      final outputOffset = (y * width + x) * 4;
-
-      final redDelta = (firstPixel.$1 - secondPixel.$1).abs();
-      final greenDelta = (firstPixel.$2 - secondPixel.$2).abs();
-      final blueDelta = (firstPixel.$3 - secondPixel.$3).abs();
-      final alphaDelta = (firstPixel.$4 - secondPixel.$4).abs();
-      final distance =
-          ((redDelta * redDelta * 0.299) +
-              (greenDelta * greenDelta * 0.587) +
-              (blueDelta * blueDelta * 0.114) +
-              (alphaDelta * alphaDelta * 0.25)) /
-          (255 * 255 * 1.25);
-      final intensity = distance.clamp(0.0, 1.0);
+      final u = (x + 0.5) / width;
+      final p = _sampleRgbaBilinear(firstList, first.width, first.height, a.left + u * a.width - 0.5, firstY);
+      final q = _sampleRgbaBilinear(secondList, second.width, second.height, b.left + u * b.width - 0.5, secondY);
+      final red = p.$1 - q.$1;
+      final green = p.$2 - q.$2;
+      final blue = p.$3 - q.$3;
+      final alpha = p.$4 - q.$4;
+      final intensity =
+          ((red * red * 0.299 + green * green * 0.587 + blue * blue * 0.114 + alpha * alpha * 0.25) /
+                  (255 * 255 * 1.25))
+              .clamp(0.0, 1.0);
       intensitySum += intensity;
-      final color = _heatmapColor(intensity);
-
-      output[outputOffset] = color.$1;
-      output[outputOffset + 1] = color.$2;
-      output[outputOffset + 2] = color.$3;
-      output[outputOffset + 3] = intensity < 0.015 ? 0 : 255;
+      if (output != null) {
+        final offset = (y * width + x) * 4;
+        final color = _heatmapColor(intensity);
+        output[offset] = color.$1;
+        output[offset + 1] = color.$2;
+        output[offset + 2] = color.$3;
+        output[offset + 3] = intensity < 0.015 ? 0 : 255;
+      }
     }
-
-    if (y % 32 == 0) {
+    if (slice.elapsedMilliseconds >= 4) {
       await Future<void>.delayed(Duration.zero);
       checkCurrent();
+      slice.reset();
     }
   }
-
-  return (
-    image: ui.decodeImageFromPixelsSync(output, width, height, ui.PixelFormat.rgba8888),
-    matchPercent: (1 - (intensitySum / (width * height))).clamp(0.0, 1.0) * 100,
-  );
-}
-
-Future<double> _calculateMatchPercent(ui.Image first, ui.Image second, VoidCallback checkCurrent) async {
-  final firstBytes = await first.toByteData(format: ui.ImageByteFormat.rawRgba);
   checkCurrent();
-  final secondBytes = await second.toByteData(format: ui.ImageByteFormat.rawRgba);
-  checkCurrent();
-  if (firstBytes == null || secondBytes == null) {
-    throw StateError('Unable to read image pixels for match comparison');
-  }
-
-  final (:width, :height, :firstList, :secondList) = _comparisonPixelData(
-    first: first,
-    second: second,
-    firstBytes: firstBytes,
-    secondBytes: secondBytes,
-  );
-  double intensitySum = 0;
-
-  for (var y = 0; y < height; y++) {
-    final firstY = ((y + 0.5) * first.height / height) - 0.5;
-    final secondY = ((y + 0.5) * second.height / height) - 0.5;
-
-    for (var x = 0; x < width; x++) {
-      final firstX = ((x + 0.5) * first.width / width) - 0.5;
-      final secondX = ((x + 0.5) * second.width / width) - 0.5;
-      final firstPixel = _sampleRgbaBilinear(firstList, first.width, first.height, firstX, firstY);
-      final secondPixel = _sampleRgbaBilinear(secondList, second.width, second.height, secondX, secondY);
-      final redDelta = (firstPixel.$1 - secondPixel.$1).abs();
-      final greenDelta = (firstPixel.$2 - secondPixel.$2).abs();
-      final blueDelta = (firstPixel.$3 - secondPixel.$3).abs();
-      final alphaDelta = (firstPixel.$4 - secondPixel.$4).abs();
-      intensitySum +=
-          ((redDelta * redDelta * 0.299) +
-              (greenDelta * greenDelta * 0.587) +
-              (blueDelta * blueDelta * 0.114) +
-              (alphaDelta * alphaDelta * 0.25)) /
-          (255 * 255 * 1.25);
-    }
-
-    if (y % 32 == 0) {
-      await Future<void>.delayed(Duration.zero);
-      checkCurrent();
-    }
-  }
-
-  return (1 - (intensitySum / (width * height))).clamp(0.0, 1.0) * 100;
-}
-
-({
-  int width,
-  int height,
-  Uint8List firstList,
-  Uint8List secondList,
-})
-_comparisonPixelData({
-  required ui.Image first,
-  required ui.Image second,
-  required ByteData firstBytes,
-  required ByteData secondBytes,
-}) {
-  const maxSide = 4096;
-  const maxPixels = 6 * 1024 * 1024;
-  final sourceWidth = math.max(first.width, second.width);
-  final sourceHeight = math.max(first.height, second.height);
-  final sideScale = maxSide / math.max(sourceWidth, sourceHeight);
-  final pixelScale = math.sqrt(maxPixels / (sourceWidth * sourceHeight));
-  final scale = math.min(1, math.min(sideScale, pixelScale));
-
   return (
-    width: math.max(1, (sourceWidth * scale).round()),
-    height: math.max(1, (sourceHeight * scale).round()),
-    firstList: firstBytes.buffer.asUint8List(),
-    secondList: secondBytes.buffer.asUint8List(),
+    width: width,
+    height: height,
+    output: output,
+    matchPercent: (1 - intensitySum / (width * height)).clamp(0.0, 1.0) * 100,
   );
 }
 

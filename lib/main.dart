@@ -50,6 +50,7 @@ import 'package:lolisnatcher/src/services/backup_transfer/auto_backup_service.da
 import 'package:lolisnatcher/src/services/get_perms.dart';
 import 'package:lolisnatcher/src/services/backup_transfer/backup_restore_journal.dart';
 import 'package:lolisnatcher/src/pages/settings/backup_recovery_failure_page.dart';
+import 'package:lolisnatcher/src/services/share_staging.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
@@ -127,6 +128,7 @@ Future<void> _startApp({bool retryingRecovery = false}) async {
   await ServiceHandler.setSystemUiVisibility(true);
 
   runApp(TranslationProvider(child: const MainApp()));
+  unawaited(ShareStaging.cleanExpired());
 }
 
 class MainApp extends StatefulWidget {
