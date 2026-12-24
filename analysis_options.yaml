@@ -17,6 +17,7 @@ analyzer:
   exclude:
     - lib/generated_plugin_registrant.dart
     - build/**
+    - docs/**
     - android/**
     - ios/**
     - windows/**
