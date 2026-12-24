@@ -1522,40 +1522,29 @@ class DBHandler {
     return values;
   }
 
-  /// Return a list of lists of boolean for isSnatched and isFavourite, attempt to make a bulk fetcher
+  /// Preserve input order and use the post URL even when the CDN URL changes.
   Future<List<List<bool>>> getMultipleTrackedValues(List<BooruItem> items) async {
-    final List<List<bool>> values = [];
-
-    final List<String> queryParts = [];
-    final List<String> queryArgs = [];
-    for (final BooruItem item in items) {
-      // compare by post url (sankaku, r34xxx, paheal, file url conflicts after it was refetched)
-      queryParts.add('postURL = ?');
-      queryArgs.add(item.postURL);
-
-      // compare by file url
-      queryParts.add('fileURL = ?');
-      queryArgs.add(item.fileURL);
-    }
-
-    // DateTime startTime = DateTime.now();
-    final List? result = await db?.rawQuery(
-      "SELECT fileURL, postURL, isFavourite, isSnatched, savedFileName FROM BooruItem WHERE ${queryParts.join(' OR ')};",
-      queryArgs,
-    );
-    // print("Query took ${DateTime.now().difference(startTime).inMilliseconds}ms"); // performance test
-
-    if (result != null) {
-      for (final BooruItem item in items) {
-        final res = result.firstWhere(
-          (el) => el['postURL'].toString() == item.postURL,
-          orElse: () => {'isSnatched': 0, 'isFavourite': 0},
-        );
-        _restoreSavedFileName(item, res['savedFileName']);
-        values.add([Tools.intToBool(res['isSnatched']), Tools.intToBool(res['isFavourite'])]);
+    final database = db;
+    if (database == null || items.isEmpty) return [];
+    final urls = items.map((item) => item.postURL).toSet().toList();
+    final tracked = <String, Map<String, Object?>>{};
+    const chunkSize = 250;
+    for (var start = 0; start < urls.length; start += chunkSize) {
+      final keys = urls.skip(start).take(chunkSize).toList();
+      final placeholders = List.filled(keys.length, '?').join(',');
+      final rows = await database.rawQuery(
+        'SELECT postURL, isFavourite, isSnatched, savedFileName FROM BooruItem WHERE postURL IN ($placeholders)',
+        keys,
+      );
+      for (final row in rows) {
+        tracked.putIfAbsent(row['postURL']! as String, () => row);
       }
     }
-    return values;
+    return items.map((item) {
+      final row = tracked[item.postURL];
+      _restoreSavedFileName(item, row?['savedFileName']);
+      return [Tools.intToBool(row?['isSnatched'] as int? ?? 0), Tools.intToBool(row?['isFavourite'] as int? ?? 0)];
+    }).toList();
   }
 
   void _restoreSavedFileName(BooruItem item, dynamic value) {
