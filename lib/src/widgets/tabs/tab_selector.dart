@@ -1381,7 +1381,7 @@ class _TabManagerPageState extends State<TabManagerPage> {
     }
 
     if (booruFilter != null) {
-      filteredTabs = filteredTabs.where((t) => t.selectedBooru.value == booruFilter).toList();
+      filteredTabs = filteredTabs.where((t) => t.selectedBooru.value.matchesIdentity(booruFilter)).toList();
     }
 
     if (loadedFilter != null) {
@@ -1770,18 +1770,6 @@ class _TabManagerPageState extends State<TabManagerPage> {
         }
         return accepts;
       },
-      onMove: (details) {
-        if (details.data == targetTab) return;
-        _showTabDropResult(
-          targetTab,
-          _tabDropLabel(
-            context,
-            details.data,
-            targetGroupId,
-            targetTab: targetTab,
-          ),
-        );
-      },
       onLeave: (_) => _clearTabDropResult(targetTab),
       onAcceptWithDetails: (details) {
         _clearTabDropResult(targetTab);
@@ -1868,13 +1856,6 @@ class _TabManagerPageState extends State<TabManagerPage> {
                     );
                   }
                   return accepts;
-                },
-                onMove: (details) {
-                  if (details.data.groupId.value == group.id) return;
-                  _showTabDropResult(
-                    group,
-                    _tabDropLabel(context, details.data, group.id),
-                  );
                 },
                 onLeave: (_) => _clearTabDropResult(group),
                 onAcceptWithDetails: (details) {
@@ -1975,13 +1956,6 @@ class _TabManagerPageState extends State<TabManagerPage> {
               );
             }
             return accepts;
-          },
-          onMove: (details) {
-            if (details.data.groupId.value == null) return;
-            _showTabDropResult(
-              _ungroupedDropTargetToken,
-              _tabDropLabel(context, details.data, null),
-            );
           },
           onLeave: (_) => _clearTabDropResult(_ungroupedDropTargetToken),
           onAcceptWithDetails: (details) {
