@@ -42,6 +42,7 @@ import 'package:lolisnatcher/src/pages/settings/booru_edit_page.dart';
 import 'package:lolisnatcher/src/pages/settings/performance_page.dart';
 import 'package:lolisnatcher/src/pages/settings/language_page.dart';
 import 'package:lolisnatcher/src/services/image_writer.dart';
+import 'package:lolisnatcher/src/services/share_staging.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
 import 'package:lolisnatcher/src/utils/logger.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
@@ -89,6 +90,7 @@ void main() async {
   await ServiceHandler.setSystemUiVisibility(true);
 
   runApp(TranslationProvider(child: const MainApp()));
+  unawaited(ShareStaging.cleanExpired());
 }
 
 class MainApp extends StatefulWidget {

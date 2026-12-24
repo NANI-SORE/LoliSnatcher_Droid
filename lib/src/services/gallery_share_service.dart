@@ -98,7 +98,7 @@ class GalleryShareService {
     _operationId = operationId;
     bool dismissed = false;
     ShareStaging? staging;
-    bool handedOff = false;
+    bool receiverMayRead = false;
     bool completed = false;
     bool canRetry = false;
     final sources = Map<BooruItem, Booru>.identity();
@@ -149,7 +149,7 @@ class GalleryShareService {
       }
 
       // Native consumers may continue reading after the share result arrives.
-      handedOff = true;
+      receiverMayRead = true;
       final result = await SharePlus.instance.share(
         ShareParams(
           files: [
@@ -168,9 +168,10 @@ class GalleryShareService {
     } catch (_) {
       return false;
     } finally {
-      await staging?.release(handedOff: handedOff);
+      await staging?.release(handedOff: receiverMayRead);
       final cancelled = dismissed || !snatchHandler.isShareActive(operationId);
-      if (canRetry && !completed && !handedOff) {
+      // File lifetime and successful platform dispatch are independent.
+      if (canRetry && !completed && !dismissed) {
         final item = snatchHandler.shareActiveItem.value ?? items.first;
         snatchHandler.onAddRetryableItems(
           booru: sources[item] ?? booru,
