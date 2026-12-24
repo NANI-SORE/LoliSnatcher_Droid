@@ -175,9 +175,8 @@ class ImageViewerState extends State<ImageViewer> {
 
   void onSize(int? size) {
     // TODO find a way to stop loading based on size when caching is enabled
-    final int? maxSize = SX.preloadSizeLimit.valueForBooru(widget.booru.name) == 0
-        ? null
-        : (1024 * 1024 * SX.preloadSizeLimit.valueForBooru(widget.booru.name) * 1000).round();
+    final preloadSizeLimit = SX.preloadSizeLimit.valueForBooru(widget.booru.name);
+    final int? maxSize = preloadSizeLimit == 0 ? null : Tools.gibibytesToBytes(preloadSizeLimit);
     if (size != null && size > 0) {
       widget.booruItem.fileSize = size;
     }

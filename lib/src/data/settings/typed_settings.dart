@@ -628,6 +628,7 @@ class _NumericSettingWidgetState<T extends num> extends State<_NumericSettingWid
   final _focus = FocusNode();
   late SettingState<T> _observed;
   String? _scopeName;
+  InheritedElement? _editingScope;
   bool _autosave = true;
   bool _dirty = false;
   bool _writing = false;
@@ -671,6 +672,7 @@ class _NumericSettingWidgetState<T extends num> extends State<_NumericSettingWid
     final scopeChanged = scope != _scopeName;
     if (scopeChanged) _commit(refresh: false);
     _scopeName = scope;
+    _editingScope = context.getElementForInheritedWidgetOfExactType<BooruEditingScope>();
     _autosave = BooruEditingScope.autosaveOf(context);
     _sync(force: scopeChanged || _lastValue == null);
   }
@@ -727,18 +729,14 @@ class _NumericSettingWidgetState<T extends num> extends State<_NumericSettingWid
     final state = target ?? widget.state;
     final scope = _scopeName;
     final autosave = _autosave;
+    final editingScope = _editingScope;
     return () {
       if (scope == null) {
         state.setValue(parsed, debounceSave: true);
       } else {
-        // A cancelled draft's parent removes its overrides during unmount.
-        if (!autosave && !state.hasOverrideFor(scope)) return;
-        final validated = state.def.validate?.call(parsed) ?? parsed;
-        if (state.valuesEqual(validated, state.globalValue)) {
-          state.removeOverrideFor(scope, save: autosave);
-        } else {
-          state.setOverrideFor(scope, validated, save: autosave, debounceSave: true);
-        }
+        // A deferred commit must not recreate an abandoned profile draft.
+        if (!autosave && editingScope?.mounted != true) return;
+        state.setOverrideFor(scope, parsed, save: autosave, debounceSave: true);
       }
     };
   }
