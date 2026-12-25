@@ -112,6 +112,7 @@ class PreparedTransfer {
     required this.item,
     this.headers = const {},
     this.cooldownMs = 1000,
+    this.useBatchDelay = false,
     this.overwrite = false,
     this.writeJson = false,
     this.quality = 'original',
@@ -132,6 +133,7 @@ class PreparedTransfer {
     item: downloadMap(json['item']),
     headers: Map<String, String>.from(json['headers'] as Map? ?? const {}),
     cooldownMs: (json['cooldownMs'] as num?)?.toInt() ?? 1000,
+    useBatchDelay: json['useBatchDelay'] == true,
     overwrite: json['overwrite'] == true,
     writeJson: json['writeJson'] == true,
     quality: json['quality'] as String? ?? 'original',
@@ -146,6 +148,7 @@ class PreparedTransfer {
   final Map<String, dynamic> item, transport;
   final Map<String, String> headers;
   final int cooldownMs;
+  final bool useBatchDelay;
   final bool overwrite, writeJson, foregroundOnly;
   final String? checksum;
   final int? expectedSize;
@@ -168,6 +171,7 @@ class PreparedTransfer {
     'item': item,
     'headers': headers,
     'cooldownMs': cooldownMs,
+    if (useBatchDelay) 'useBatchDelay': true,
     'overwrite': overwrite,
     'writeJson': writeJson,
     'quality': quality,
@@ -189,6 +193,7 @@ class DownloadTask {
       attempts = (row['attempts'] as num?)?.toInt() ?? 0,
       received = (row['received'] as num?)?.toInt() ?? 0,
       total = (row['total'] as num?)?.toInt() ?? 0,
+      updated = (row['updated'] as num?)?.toInt() ?? 0,
       nextEligible = (row['nextEligible'] as num?)?.toInt() ?? 0,
       attemptId = row['attemptId'] as String?,
       error = row['error'] as String?,
@@ -198,7 +203,7 @@ class DownloadTask {
       warning = row['warning'] as String?;
   final PreparedTransfer transfer;
   final DownloadState state;
-  final int generation, batchGeneration, attempts, received, total, nextEligible;
+  final int generation, batchGeneration, attempts, received, total, updated, nextEligible;
   final String? attemptId, error, validator, result, warning;
   final String stage;
   String get id => transfer.id;
@@ -210,6 +215,7 @@ class DownloadTask {
     'attempts': attempts,
     'received': received,
     'total': total,
+    'updated': updated,
     'nextEligible': nextEligible,
     'attemptId': attemptId,
     'error': error,
@@ -269,8 +275,15 @@ class TransferReceipt {
 
 class RateLimitPolicy {
   const RateLimitPolicy({this.cooldownMs = 1000, this.floorMs = 1000});
+
+  // Only an explicit Snatcher delay supersedes the source's default.
+  // Server deadlines are enforced separately by the shared rate gate.
+  RateLimitPolicy.forDownload({required int cooldownMs, required int sourceCooldownMs, required bool useBatchDelay})
+    : this(cooldownMs: cooldownMs, floorMs: useBatchDelay ? minimumDelayMs : math.max(1000, sourceCooldownMs));
+
+  static const minimumDelayMs = 100;
   final int cooldownMs, floorMs;
-  int get delayMs => math.max(1000, math.max(cooldownMs, floorMs));
+  int get delayMs => math.max(minimumDelayMs, math.max(cooldownMs, floorMs));
   static DateTime? retryAfter(String? value, DateTime now) {
     if (value == null) return null;
     final seconds = int.tryParse(value.trim());

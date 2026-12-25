@@ -174,6 +174,15 @@ class ServiceHandler {
     return result;
   }
 
+  static Future<String?> safDisplayName(String uri, {required bool directory}) async {
+    if (!Platform.isAndroid || !uri.startsWith('content://')) return null;
+    try {
+      return await platform.invokeMethod<String>('safDisplayName', {'uri': uri, 'directory': directory});
+    } on PlatformException {
+      return null;
+    }
+  }
+
   static Future<bool> canAccessSAFDirectory(String safUri) async {
     if (safUri.isEmpty || !Platform.isAndroid) return false;
     try {

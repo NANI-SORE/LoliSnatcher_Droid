@@ -13,6 +13,7 @@ import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/handlers/theme_handler.dart';
 import 'package:lolisnatcher/src/handlers/viewer_handler.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
+import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_presentation.dart';
 import 'package:lolisnatcher/src/widgets/common/inner_drawer.dart';
 import 'package:lolisnatcher/src/widgets/root/active_title.dart';
 import 'package:lolisnatcher/src/widgets/root/custom_sliver_app_bar.dart';
@@ -87,21 +88,7 @@ class _MainAppBarState extends State<MainAppBar> {
                     return const SizedBox.shrink();
                   }
 
-                  final counts = snatchHandler.summary;
-                  final done = (counts['completed'] as int? ?? 0) + (counts['skipped'] as int? ?? 0);
-                  final pending = [
-                    'queued',
-                    'prepared',
-                    'transferring',
-                    'finalizing',
-                    'waitingNetwork',
-                    'waitingRate',
-                  ].fold(0, (sum, state) => sum + (counts[state] as int? ?? 0));
-                  return CircularProgressIndicator(
-                    value: (counts['discovery'] as int? ?? 0) > 0 || done + pending == 0
-                        ? null
-                        : done / (done + pending),
-                  );
+                  return CircularProgressIndicator(value: queueProgress(snatchHandler.summary));
                 }),
                 IconButton(
                   onPressed: () async {

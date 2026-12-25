@@ -32,7 +32,6 @@ enum InnerDrawerAnimation {
   quadratic,
 }
 
-const double _kWidth = 400;
 const double _kMinFlingVelocity = 365;
 const Duration _kBaseSettleDuration = Duration(milliseconds: 246);
 
@@ -93,9 +92,6 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
   ColorTween _colorTransitionChild = ColorTween(begin: Colors.transparent, end: Colors.black54);
   ColorTween _colorTransitionScaffold = ColorTween(begin: Colors.black54, end: Colors.transparent);
 
-  double _width = _kWidth;
-  double _screenWidth = _kWidth;
-  Orientation _orientation = Orientation.portrait;
   final ValueNotifier<InnerDrawerDirection> _direction = ValueNotifier(InnerDrawerDirection.start);
 
   LocalHistoryEntry? _historyEntry;
@@ -103,7 +99,6 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
 
   late AnimationController _controller;
 
-  final GlobalKey _drawerKey = GlobalKey(debugLabel: 'InnerDrawer');
   bool _previouslyOpened = false;
 
   @override
@@ -220,19 +215,8 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
     return widget.velocity;
   }
 
-  void _updateWidth(double screenWidth) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final RenderBox? box = _drawerKey.currentContext!.findRenderObject() as RenderBox?;
-      if (mounted && box != null && box.hasSize && box.size.width > 300) {
-        _width = box.size.width;
-        _screenWidth = screenWidth;
-        setState(() {});
-      }
-    });
-  }
-
   void _move(DragUpdateDetails details) {
-    double delta = details.primaryDelta! / _width;
+    double delta = details.primaryDelta! / context.size!.width;
 
     if (delta > 0 && _controller.value == 1 && _leftChild != null) {
       _direction.value = InnerDrawerDirection.start;
@@ -279,7 +263,7 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
   void _settle(DragEndDetails details) {
     if (_controller.isDismissed) return;
     if (details.velocity.pixelsPerSecond.dx.abs() >= _kMinFlingVelocity) {
-      double visualVelocity = (details.velocity.pixelsPerSecond.dx + _velocity) / _width;
+      double visualVelocity = (details.velocity.pixelsPerSecond.dx + _velocity) / context.size!.width;
 
       switch (_direction.value) {
         case InnerDrawerDirection.start:
@@ -351,10 +335,6 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
     return _direction.value.isStart ? widget.offset.left : widget.offset.right;
   }
 
-  double get _widthWithOffset {
-    return (_width / 2) - (_width / 2) * _offset;
-  }
-
   bool get _swipe {
     return widget.swipe;
   }
@@ -372,16 +352,11 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
   }
 
   @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final orientation = MediaQuery.orientationOf(context);
-    if (((_width == 400 || _screenWidth == 400) && size.width != 400) ||
-        orientation != _orientation ||
-        size.width != _screenWidth) {
-      _orientation = orientation;
-      _updateWidth(size.width);
-    }
+  Widget build(BuildContext context) => LayoutBuilder(builder: _buildDrawer);
 
+  // Use the current layout constraints even on the first frame after rotation.
+  Widget _buildDrawer(BuildContext context, BoxConstraints constraints) {
+    final size = constraints.biggest;
     return Container(
       decoration:
           widget.backgroundDecoration ??
@@ -410,7 +385,7 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
                           ],
                         );
                         child = SizedBox(
-                          width: widget.proportionalChildArea ? _width - _widthWithOffset : _width,
+                          width: widget.proportionalChildArea ? size.width * (1 + _offset) / 2 : size.width,
                           height: size.height,
                           child: _swipeChild
                               ? GestureDetector(
@@ -512,7 +487,6 @@ class InnerDrawerState extends State<InnerDrawer> with SingleTickerProviderState
                                   );
 
                                   Widget container = Container(
-                                    key: _drawerKey,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(
                                         widget.borderRadius * (1 - _controller.value),

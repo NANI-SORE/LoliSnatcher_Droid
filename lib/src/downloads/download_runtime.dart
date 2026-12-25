@@ -61,6 +61,16 @@ class DownloadRuntime {
     if (!_idle || timer.tick % 8 == 0) unawaited(pump());
   }
 
+  // A short Snatcher delay can expire between the regular 500 ms polls.
+  // Wake just this queue once, without increasing the idle polling rate.
+  void _wakeAfterShortDelay(int delayMs) {
+    final timer = _timer;
+    if (!_enabled || timer == null || delayMs >= 1000) return;
+    Timer(Duration(milliseconds: delayMs), () {
+      if (_enabled && timer.isActive) unawaited(pump());
+    });
+  }
+
   Future<void> suspend() async {
     _enabled = false;
     _discovery?.token.cancel();
@@ -193,15 +203,7 @@ class DownloadRuntime {
         }
       }
       final summary = await store.summary(notificationProgress: Platform.isAndroid);
-      final pending = [
-        'queued',
-        'prepared',
-        'transferring',
-        'finalizing',
-        'waitingNetwork',
-        'waitingRate',
-        'discovery',
-      ].fold(0, (sum, key) => sum + (summary[key] as int? ?? 0));
+      final pending = summary['pending'] as int;
       await notices.check(force: _enabled && pending == 0 && !_idle);
       _idle = pending == 0;
       if (Platform.isIOS) {
@@ -241,6 +243,10 @@ class DownloadRuntime {
   Future<void> _discover(Map<String, dynamic> row, CancelToken token) async {
     try {
       await DownloadDiscovery(store, configuration, settings, gate).advance(row, token);
+      final policy = downloadMap(downloadMap(row['spec'])['policy']);
+      if (policy['useBatchDelay'] == true && policy['delayMs'] is int) {
+        _wakeAfterShortDelay(policy['delayMs'] as int);
+      }
     } catch (error) {
       final code = DownloadNetwork.errorCode(error);
       if (code != 'interrupted') {
@@ -288,6 +294,7 @@ class DownloadRuntime {
       gate: gate,
       site: task.transfer.sourceKey,
       cooldown: task.transfer.cooldownMs,
+      useBatchDelay: task.transfer.useBatchDelay,
       sourceName: task.transfer.sourceName,
     );
     final transfer = DownloadTransfer(store, paths, network);
@@ -324,6 +331,7 @@ class DownloadRuntime {
       await transfer.fail(task, error);
     } finally {
       _running.remove(task.id);
+      if (task.transfer.useBatchDelay) _wakeAfterShortDelay(task.transfer.cooldownMs);
     }
   }
 
@@ -338,6 +346,7 @@ class DownloadRuntime {
       site: descriptor.sourceKey,
       sourceName: descriptor.sourceName,
       cooldown: descriptor.cooldownMs,
+      useBatchDelay: descriptor.useBatchDelay,
     );
     final scope = RequestScope(
       client: network.client,
@@ -383,6 +392,7 @@ class DownloadRuntime {
         configuration: configuration,
         overwrite: descriptor.overwrite,
         cooldownMs: descriptor.cooldownMs,
+        useBatchDelay: descriptor.useBatchDelay,
         policy: {
           'destination': descriptor.destination.toJson(),
           'quality': descriptor.quality,

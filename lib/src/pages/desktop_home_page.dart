@@ -7,6 +7,7 @@ import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/handlers/viewer_handler.dart';
+import 'package:lolisnatcher/src/pages/downloads_page.dart';
 import 'package:lolisnatcher/src/pages/settings_page.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
 import 'package:lolisnatcher/src/services/get_perms.dart';
@@ -81,6 +82,11 @@ class DesktopHome extends StatelessWidget {
               return const SizedBox.shrink();
             }
           }),
+          IconButton(
+            tooltip: context.loc.downloadQueue.queueAndHistory,
+            icon: const Icon(Icons.history_rounded),
+            onPressed: () => DownloadsPage.open(context),
+          ),
           SettingsButton(
             name: context.loc.desktopHome.settings,
             icon: const Icon(Icons.settings),

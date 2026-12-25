@@ -60,15 +60,20 @@ class DownloadDiscovery {
     final before = child.isEmpty
         ? DiscoveryCheckpoint(page: spec.startPage)
         : DiscoveryCheckpoint.fromJson(downloadMap(child['checkpoint']));
-    final network = DownloadNetwork(
+    final delayMs = (spec.policy['delayMs'] as num?)?.toInt();
+    final useBatchDelay = spec.policy['useBatchDelay'] == true && delayMs != null;
+    DownloadNetwork networkFor(Booru booru) => DownloadNetwork(
       configuration: configuration,
       gate: gate,
-      site: sourceIdentity(source),
-      sourceName: source.name ?? '',
-      cooldown: (configuration.policy(source.name ?? '')['cooldownMs'] as num?)?.toInt() ?? 1000,
+      site: sourceIdentity(booru),
+      sourceName: booru.name ?? '',
+      cooldown: useBatchDelay
+          ? delayMs
+          : (configuration.policy(booru.name ?? '')['cooldownMs'] as num?)?.toInt() ?? 1000,
+      useBatchDelay: useBatchDelay,
     );
     final scope = RequestScope(
-      client: network.client,
+      client: networkFor(source).client,
       cookies: configuration.cookies,
       saveCookies: configuration.saveCookies,
       settings: settings,
@@ -115,7 +120,8 @@ class DownloadDiscovery {
               configuration: configuration,
               policy: output.isEmpty ? configuration.policy(entry.source.name ?? '') : output,
               overwrite: spec.policy['overwrite'] == true,
-              cooldownMs: (spec.policy['delayMs'] as num?)?.toInt(),
+              cooldownMs: delayMs,
+              useBatchDelay: useBatchDelay,
             ),
           );
         }

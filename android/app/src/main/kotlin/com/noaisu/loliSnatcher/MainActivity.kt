@@ -94,6 +94,26 @@ class MainActivity: FlutterFragmentActivity() {
                     "consumePreviousCrash" -> result.success(CrashDetector.consumePreviousCrash(applicationContext))
                     "getExtPath" -> result.success(getExtDir())
                     "scanMedia" -> result.success(call.argument<String>("path")?.let { refreshMedia(it) })
+                    "openDownload" -> {
+                        val path = call.argument<String>("directory")
+                        val filename = call.argument<String>("filename")
+                        val document = call.argument<String>("document")
+                        if (path.isNullOrBlank()) {
+                            result.success(false)
+                        } else {
+                            // Document providers may need disk or network access to resolve a saved name.
+                            kotlin.concurrent.thread {
+                                val view = runCatching { downloadViewIntent(path, filename, document) }.getOrNull()
+                                runOnUiThread {
+                                    if (view == null || isFinishing || isDestroyed) {
+                                        result.success(false)
+                                    } else {
+                                        result.success(runCatching { startActivity(view) }.isSuccess)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     "shareText" -> {
                         val text = call.argument<String>("text")
                         val title = call.argument<String>("title")
@@ -323,6 +343,25 @@ class MainActivity: FlutterFragmentActivity() {
                             }
                         } else {
                             result.error("INVALID_ARGUMENT", "URI is null", null)
+                        }
+                    }
+                    "safDisplayName" -> {
+                        val uri = call.argument<String>("uri")?.let(Uri::parse)
+                        val directory = call.argument<Boolean>("directory") == true
+                        if (uri == null || uri.scheme != ContentResolver.SCHEME_CONTENT) {
+                            result.success(null)
+                        } else {
+                            kotlin.concurrent.thread {
+                                val name = runCatching {
+                                    val document = if (directory) {
+                                        DocumentFile.fromTreeUri(applicationContext, uri)
+                                    } else {
+                                        DocumentFile.fromSingleUri(applicationContext, uri)
+                                    }
+                                    document?.name
+                                }.getOrNull()
+                                result.success(name)
+                            }
                         }
                     }
                     "canAccessSafDirectory" -> {
@@ -685,6 +724,54 @@ class MainActivity: FlutterFragmentActivity() {
 
         val documentTree = DocumentFile.fromTreeUri(applicationContext, uri)
         return documentTree?.findFile(fileName)?.exists() ?: false
+    }
+
+    // A null filename requests the containing folder. Never give a viewer a
+    // writable or persistent grant, or a prefix grant over a whole SAF tree.
+    private fun downloadViewIntent(path: String, filename: String?, document: String?): Intent? {
+        val view = Intent(Intent.ACTION_VIEW)
+        val uri: Uri
+        if (path.startsWith("content://")) {
+            val tree = Uri.parse(path)
+            val rootId = DocumentsContract.getTreeDocumentId(tree)
+            if (filename == null) {
+                uri = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
+            } else {
+                // A provider can rename the published file. For an existing
+                // file skipped by the queue the receipt contains only the tree.
+                val saved = document?.let(Uri::parse)
+                uri = if (saved != null && saved != tree && saved.scheme == tree.scheme &&
+                    saved.authority == tree.authority && DocumentsContract.isDocumentUri(this, saved)) {
+                    DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getDocumentId(saved))
+                } else {
+                    findFileUri(path, filename) ?: return null
+                }
+            }
+            if (DocumentFile.fromSingleUri(this, uri)?.canRead() != true) return null
+            view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } else {
+            val folder = File(path).canonicalFile
+            val pictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+            if (folder != File(pictures, "LoliSnatcher").canonicalFile) return null
+            if (filename == null) {
+                // Files can navigate public storage using the system document ID.
+                uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents",
+                    "primary:${Environment.DIRECTORY_PICTURES}/LoliSnatcher")
+            } else {
+                val file = File(folder, filename).canonicalFile
+                if (file.parentFile != folder || !file.isFile || !file.canRead()) return null
+                uri = FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider", file)
+                view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+        val mime = if (filename == null) {
+            DocumentsContract.Document.MIME_TYPE_DIR
+        } else {
+            contentResolver.getType(uri)?.takeUnless { it == "application/octet-stream" }
+                ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(File(filename).extension.lowercase())
+                ?: return null
+        }
+        return view.setDataAndType(uri, mime)
     }
 
     private fun findFileUri(uriString: String, fileName: String): Uri? {

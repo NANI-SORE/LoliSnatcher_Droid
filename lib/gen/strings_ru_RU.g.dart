@@ -1721,11 +1721,91 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
 
   // Translations
   @override
+  String get internalStorage => TranslationOverrides.string(_root.$meta, 'downloadQueue.internalStorage', {}) ?? 'Внутренняя память';
+  @override
+  String get externalStorage => TranslationOverrides.string(_root.$meta, 'downloadQueue.externalStorage', {}) ?? 'Внешний накопитель';
+  @override
+  String get selectedFolder => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectedFolder', {}) ?? 'Выбранная папка';
+  @override
+  String get documents => TranslationOverrides.string(_root.$meta, 'downloadQueue.documents', {}) ?? 'Документы';
+  @override
+  String get copyFilename => TranslationOverrides.string(_root.$meta, 'downloadQueue.copyFilename', {}) ?? 'Скопировать имя файла';
+  @override
+  String get openFile => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFile', {}) ?? 'Открыть файл';
+  @override
+  String get openFolder => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolder', {}) ?? 'Открыть папку';
+  @override
+  String get openFileError =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.openFileError', {}) ??
+      'Не удалось открыть файл. Проверь, что он не удалён и есть приложение для просмотра';
+  @override
+  String get openFolderError =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolderError', {}) ??
+      'Не удалось открыть папку. Проверь доступ к хранилищу или попробуй другой файловый менеджер';
+  @override
+  String get lastUpdated => TranslationOverrides.string(_root.$meta, 'downloadQueue.lastUpdated', {}) ?? 'Обновлено';
+  @override
+  String get fileMissing =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.fileMissing', {}) ?? 'Этой загрузки больше нет в очереди или истории';
+  @override
+  String get cancelDownload => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelDownload', {}) ?? 'Отменить загрузку';
+  @override
+  String get delay => TranslationOverrides.string(_root.$meta, 'downloadQueue.delay', {}) ?? 'Задержка загрузки';
+  @override
+  String delayValue({required int ms}) => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayValue', {'ms': ms}) ?? '${ms} мс';
+  @override
+  String get metadata => TranslationOverrides.string(_root.$meta, 'downloadQueue.metadata', {}) ?? 'Метаданные JSON';
+  @override
   String get errorCode => TranslationOverrides.string(_root.$meta, 'downloadQueue.errorCode', {}) ?? 'Код ошибки';
   @override
-  String get otherActiveBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.otherActiveBatch', {}) ?? 'Загрузка в другой группе';
+  String get queueAndHistory => TranslationOverrides.string(_root.$meta, 'downloadQueue.queueAndHistory', {}) ?? 'Очередь и история';
   @override
-  String get followActive => TranslationOverrides.string(_root.$meta, 'downloadQueue.followActive', {}) ?? 'К текущим загрузкам';
+  String get queue => TranslationOverrides.string(_root.$meta, 'downloadQueue.queue', {}) ?? 'Очередь';
+  @override
+  String get history => TranslationOverrides.string(_root.$meta, 'downloadQueue.history', {}) ?? 'История';
+  @override
+  String get savedFiles => TranslationOverrides.string(_root.$meta, 'downloadQueue.savedFiles', {}) ?? 'Сохранённые файлы';
+  @override
+  String get emptyQueue => TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyQueue', {}) ?? 'Нет активных загрузок';
+  @override
+  String get emptyHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHint', {}) ?? 'Выбери посты или открой Загрузчик для скачивания по тегам';
+  @override
+  String get emptyHistory =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHistory', {}) ?? 'Здесь появятся завершённые и отменённые группы загрузок';
+  @override
+  String get batchDetails => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchDetails', {}) ?? 'Группа загрузок';
+  @override
+  String get batchMissing =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.batchMissing', {}) ?? 'Этой группы больше нет в очереди или истории';
+  @override
+  String get clearBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatch', {}) ?? 'Убрать из истории';
+  @override
+  String get clearHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.clearHint', {}) ??
+      'Из истории исчезнут только завершённые и отменённые группы. Сохранённые файлы останутся на устройстве';
+  @override
+  String get clearBatchHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatchHint', {}) ??
+      'Убрать группу из истории? Сохранённые файлы останутся на устройстве';
+  @override
+  String get cancelHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelHint', {}) ??
+      'Остановить незавершённые загрузки в группе? Сохранённые файлы останутся на устройстве';
+  @override
+  String get cancelAllHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAllHint', {}) ??
+      'Остановить все незавершённые загрузки? Сохранённые файлы останутся на устройстве';
+  @override
+  String batchProgress({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.batchProgress', {'count': count, 'total': total}) ??
+      'Завершено файлов — ${count} из ${total}';
+  @override
+  String get noMatches => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatches', {}) ?? 'Нет загрузок по этому фильтру';
+  @override
+  String get showAll => TranslationOverrides.string(_root.$meta, 'downloadQueue.showAll', {}) ?? 'Показать все';
+  @override
+  String get shareIssues => TranslationOverrides.string(_root.$meta, 'downloadQueue.shareIssues', {}) ?? 'Незавершённые отправки';
   @override
   String get queued => TranslationOverrides.string(_root.$meta, 'downloadQueue.queued', {}) ?? 'В очереди';
   @override
@@ -1758,7 +1838,7 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   String get photosPermission => TranslationOverrides.string(_root.$meta, 'downloadQueue.photosPermission', {}) ?? 'Нужен доступ к «Фото»';
   @override
   String get photosAmbiguous =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Проверь «Фото» перед повторным экспортом.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Проверь «Фото» перед повторным экспортом';
   @override
   String get storage => TranslationOverrides.string(_root.$meta, 'downloadQueue.storage', {}) ?? 'Хранилище недоступно';
   @override
@@ -1778,7 +1858,7 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   String get siteCooldown => TranslationOverrides.string(_root.$meta, 'downloadQueue.siteCooldown', {}) ?? 'Пауза по лимиту сайта';
   @override
   String get publicationAmbiguous =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Проверь сохранённый файл перед повторной попыткой.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Проверь сохранённый файл перед повторной попыткой';
   @override
   String get sourceRestricted =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRestricted', {}) ?? 'Источник заблокирован настройками контента';
@@ -1786,12 +1866,12 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   String get unknownError => TranslationOverrides.string(_root.$meta, 'downloadQueue.unknownError', {}) ?? 'Не удалось скачать файл';
   @override
   String get configurationChanged =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Настройки изменились. Повтори попытку.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Настройки изменились. Повтори попытку';
   @override
   String get readError => TranslationOverrides.string(_root.$meta, 'downloadQueue.readError', {}) ?? 'Не удалось загрузить очередь';
   @override
   String get actionError =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Не удалось выполнить действие. Попробуй снова.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Не удалось выполнить действие. Попробуй снова';
   @override
   String get actions => TranslationOverrides.string(_root.$meta, 'downloadQueue.actions', {}) ?? 'Действия с загрузками';
   @override
@@ -1813,7 +1893,7 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get photosRetryWarning =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryWarning', {}) ??
-      'Сначала проверь «Фото». Если предыдущий экспорт удался, может появиться дубликат.';
+      'Сначала проверь «Фото». Если предыдущий экспорт удался, может появиться дубликат';
   @override
   String get exportAgain => TranslationOverrides.string(_root.$meta, 'downloadQueue.exportAgain', {}) ?? 'Экспортировать снова';
   @override
@@ -1822,7 +1902,7 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   String get resumeRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeRequired', {}) ?? 'Нужно возобновить загрузки';
   @override
   String get systemStopped =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'Система остановила загрузки. Очередь сохранена.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'Система остановила загрузки. Очередь сохранена';
   @override
   String get empty => TranslationOverrides.string(_root.$meta, 'downloadQueue.empty', {}) ?? 'Загрузок пока нет';
   @override
@@ -1849,19 +1929,19 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   String get settingsError => TranslationOverrides.string(_root.$meta, 'downloadQueue.settingsError', {}) ?? 'Не удалось загрузить настройки';
   @override
   String get missingPresetSource =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Выбери источник для этого шаблона.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Выбери источник для этого шаблона';
   @override
-  String get presetNameRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Введи название шаблона.';
+  String get presetNameRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Введи название шаблона';
   @override
   String get presetError => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetError', {}) ?? 'Не удалось сохранить шаблон';
   @override
   String get invalidForm =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ??
-      'Количество и начальная страница должны быть больше нуля, а задержка — неотрицательной.';
+      'Проверь количество постов, начальную страницу и задержку загрузки';
   @override
   String get sourceRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRequired', {}) ?? 'Выбери источник';
   @override
-  String get storageRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Нужен доступ к хранилищу.';
+  String get storageRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Нужен доступ к хранилищу';
   @override
   String get batchError => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchError', {}) ?? 'Не удалось добавить загрузки';
   @override
@@ -1869,11 +1949,11 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get amountHint =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ??
-      'Уникальные посты, прошедшие фильтры. Существующие файлы пропускаются без поиска замены.';
+      'Уникальные посты, прошедшие фильтры. Существующие файлы пропускаются без поиска замены';
   @override
   String get startingPage => TranslationOverrides.string(_root.$meta, 'downloadQueue.startingPage', {}) ?? 'Начальная страница';
   @override
-  String get pageHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Нумерация страниц начинается с 1.';
+  String get pageHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Нумерация страниц начинается с 1';
   @override
   String get destination => TranslationOverrides.string(_root.$meta, 'downloadQueue.destination', {}) ?? 'Папка сохранения';
   @override
@@ -1887,13 +1967,12 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get replace => TranslationOverrides.string(_root.$meta, 'downloadQueue.replace', {}) ?? 'Заменять существующие файлы';
   @override
-  String get skipHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Если выключено, существующие файлы пропускаются.';
+  String get skipHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Если выключено, существующие файлы пропускаются';
   @override
   String get advanced => TranslationOverrides.string(_root.$meta, 'downloadQueue.advanced', {}) ?? 'Дополнительно';
   @override
   String get delayHint =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ??
-      'Минимальная задержка — 1 секунда. Более строгие ограничения источника сохраняются.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ?? 'Шаг — 100 мс. Сайт может потребовать более долгого ожидания';
   @override
   String get presets => TranslationOverrides.string(_root.$meta, 'downloadQueue.presets', {}) ?? 'Сохранённые шаблоны';
   @override
@@ -1909,23 +1988,41 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get durabilityHint =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ??
-      'Очередь хранится на этом устройстве. Загрузки продолжаются, пока это разрешает система. При остановке поиска уже найденные файлы могут скачиваться дальше. Открой приложение, чтобы завершить поиск.';
+      'Очередь хранится на этом устройстве. Загрузки продолжаются, пока это разрешает система. При остановке поиска уже найденные файлы могут скачиваться дальше. Открой приложение, чтобы завершить поиск';
   @override
   String get enqueueError =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ??
-      'Не удалось сохранить очередь загрузок. Проверь доступ к хранилищу.';
+      'Не удалось сохранить очередь загрузок. Проверь доступ к хранилищу';
   @override
-  String get added => TranslationOverrides.string(_root.$meta, 'downloadQueue.added', {}) ?? 'Добавлено в загрузки: {count}';
+  String added({required num count}) =>
+      TranslationOverrides.plural(_root.$meta, 'downloadQueue.added', {'count': count}) ??
+      (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('ru_RU'))(
+        count,
+        one: 'В загрузки добавлен ${count} файл',
+        few: 'В загрузки добавлено ${count} файла',
+        many: 'В загрузки добавлено ${count} файлов',
+        other: 'В загрузки добавлено ${count} файла',
+      );
   @override
-  String get page => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {}) ?? 'Страница {page}';
+  String page({required int page}) => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {'page': page}) ?? 'Страница ${page}';
   @override
-  String get selected => TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {}) ?? 'Посты: {selected} / {requested} · Файлы: {files}';
+  String selected({required int selected, required int requested, required int files}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {'selected': selected, 'requested': requested, 'files': files}) ??
+      'Посты: ${selected} / ${requested} · Файлы: ${files}';
   @override
-  String get counts =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {}) ??
-      'Сохранено: {saved} · Пропущено: {skipped} · Требуют внимания: {failed}';
+  String counts({required int saved, required int skipped, required int failed}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {'saved': saved, 'skipped': skipped, 'failed': failed}) ??
+      'Сохранено: ${saved} · Пропущено: ${skipped} · Требуют внимания: ${failed}';
   @override
-  String get exhausted => TranslationOverrides.string(_root.$meta, 'downloadQueue.exhausted', {}) ?? 'Поиск завершён. Найдено постов: {count}.';
+  String exhausted({required num count}) =>
+      TranslationOverrides.plural(_root.$meta, 'downloadQueue.exhausted', {'count': count}) ??
+      (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('ru_RU'))(
+        count,
+        one: 'Поиск завершён. Найден ${count} пост',
+        few: 'Поиск завершён. Найдено ${count} поста',
+        many: 'Поиск завершён. Найдено ${count} постов',
+        other: 'Поиск завершён. Найдено ${count} поста',
+      );
   @override
   String get retryItem => TranslationOverrides.string(_root.$meta, 'downloadQueue.retryItem', {}) ?? 'Повторить';
   @override
@@ -1943,15 +2040,19 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get notice => TranslationOverrides.string(_root.$meta, 'downloadQueue.notice', {}) ?? 'Примечание';
   @override
-  String get providerRenamed => TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'Хранилище изменило имя файла.';
+  String get providerRenamed => TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'Хранилище изменило имя файла';
   @override
-  String get timeLeft => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {}) ?? 'Осталось: {time}';
+  String timeLeft({required String time}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {'time': time}) ?? 'Осталось: ${time}';
   @override
-  String get foundCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {}) ?? 'Найдено: {count} / {total}';
+  String foundCount({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {'count': count, 'total': total}) ?? 'Найдено: ${count} / ${total}';
   @override
-  String get doneCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {}) ?? '{count} / {total}';
+  String doneCount({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {'count': count, 'total': total}) ?? '${count} / ${total}';
   @override
-  String get failedCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {}) ?? 'Требуют внимания: {count}';
+  String failedCount({required int count}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {'count': count}) ?? 'Требуют внимания: ${count}';
   @override
   String get cancelBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelBatch', {}) ?? 'Отменить группу';
   @override
@@ -1961,7 +2062,8 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get noMatchingItems => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatchingItems', {}) ?? 'Нет элементов';
   @override
-  String get downloadSelected => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {}) ?? 'Скачать выбранные: {count}';
+  String downloadSelected({required int count}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {'count': count}) ?? 'Скачать выбранные: ${count}';
   @override
   String get selectionActions => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectionActions', {}) ?? 'Действия с выбранными';
   @override
@@ -1971,11 +2073,11 @@ class _Translations$downloadQueue$ru_RU extends Translations$downloadQueue$en {
   @override
   String get skipExisting => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipExisting', {}) ?? 'Пропускать существующие';
   @override
-  String get delaySeconds => TranslationOverrides.string(_root.$meta, 'downloadQueue.delaySeconds', {}) ?? 'Задержка (секунды)';
+  String get delayStep => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayStep', {}) ?? 'От 100 мс с шагом 100 мс';
   @override
   String get positiveNumber => TranslationOverrides.string(_root.$meta, 'downloadQueue.positiveNumber', {}) ?? 'Введи число от 1';
   @override
-  String get delayMaximum => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Не более 3600 секунд';
+  String get delayMaximum => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Не более 3 600 000 мс (1 час)';
   @override
   String get filesAndPhotos => TranslationOverrides.string(_root.$meta, 'downloadQueue.filesAndPhotos', {}) ?? '«Файлы» и «Фото»';
   @override
@@ -6736,10 +6838,61 @@ extension on TranslationsRuRu {
           'tagType.species' => TranslationOverrides.string(_root.$meta, 'tagType.species', {}) ?? 'Раса',
           'tagType.lore' => TranslationOverrides.string(_root.$meta, 'tagType.lore', {}) ?? 'Лор',
           'tagType.none' => TranslationOverrides.string(_root.$meta, 'tagType.none', {}) ?? 'Нет/Общее',
+          'downloadQueue.internalStorage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.internalStorage', {}) ?? 'Внутренняя память',
+          'downloadQueue.externalStorage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.externalStorage', {}) ?? 'Внешний накопитель',
+          'downloadQueue.selectedFolder' => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectedFolder', {}) ?? 'Выбранная папка',
+          'downloadQueue.documents' => TranslationOverrides.string(_root.$meta, 'downloadQueue.documents', {}) ?? 'Документы',
+          'downloadQueue.copyFilename' => TranslationOverrides.string(_root.$meta, 'downloadQueue.copyFilename', {}) ?? 'Скопировать имя файла',
+          'downloadQueue.openFile' => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFile', {}) ?? 'Открыть файл',
+          'downloadQueue.openFolder' => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolder', {}) ?? 'Открыть папку',
+          'downloadQueue.openFileError' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.openFileError', {}) ??
+                'Не удалось открыть файл. Проверь, что он не удалён и есть приложение для просмотра',
+          'downloadQueue.openFolderError' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolderError', {}) ??
+                'Не удалось открыть папку. Проверь доступ к хранилищу или попробуй другой файловый менеджер',
+          'downloadQueue.lastUpdated' => TranslationOverrides.string(_root.$meta, 'downloadQueue.lastUpdated', {}) ?? 'Обновлено',
+          'downloadQueue.fileMissing' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.fileMissing', {}) ?? 'Этой загрузки больше нет в очереди или истории',
+          'downloadQueue.cancelDownload' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelDownload', {}) ?? 'Отменить загрузку',
+          'downloadQueue.delay' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delay', {}) ?? 'Задержка загрузки',
+          'downloadQueue.delayValue' => ({
+            required int ms,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayValue', {'ms': ms}) ?? '${ms} мс',
+          'downloadQueue.metadata' => TranslationOverrides.string(_root.$meta, 'downloadQueue.metadata', {}) ?? 'Метаданные JSON',
           'downloadQueue.errorCode' => TranslationOverrides.string(_root.$meta, 'downloadQueue.errorCode', {}) ?? 'Код ошибки',
-          'downloadQueue.otherActiveBatch' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.otherActiveBatch', {}) ?? 'Загрузка в другой группе',
-          'downloadQueue.followActive' => TranslationOverrides.string(_root.$meta, 'downloadQueue.followActive', {}) ?? 'К текущим загрузкам',
+          'downloadQueue.queueAndHistory' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queueAndHistory', {}) ?? 'Очередь и история',
+          'downloadQueue.queue' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queue', {}) ?? 'Очередь',
+          'downloadQueue.history' => TranslationOverrides.string(_root.$meta, 'downloadQueue.history', {}) ?? 'История',
+          'downloadQueue.savedFiles' => TranslationOverrides.string(_root.$meta, 'downloadQueue.savedFiles', {}) ?? 'Сохранённые файлы',
+          'downloadQueue.emptyQueue' => TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyQueue', {}) ?? 'Нет активных загрузок',
+          'downloadQueue.emptyHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHint', {}) ?? 'Выбери посты или открой Загрузчик для скачивания по тегам',
+          'downloadQueue.emptyHistory' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHistory', {}) ?? 'Здесь появятся завершённые и отменённые группы загрузок',
+          'downloadQueue.batchDetails' => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchDetails', {}) ?? 'Группа загрузок',
+          'downloadQueue.batchMissing' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.batchMissing', {}) ?? 'Этой группы больше нет в очереди или истории',
+          'downloadQueue.clearBatch' => TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatch', {}) ?? 'Убрать из истории',
+          'downloadQueue.clearHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.clearHint', {}) ??
+                'Из истории исчезнут только завершённые и отменённые группы. Сохранённые файлы останутся на устройстве',
+          'downloadQueue.clearBatchHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatchHint', {}) ??
+                'Убрать группу из истории? Сохранённые файлы останутся на устройстве',
+          'downloadQueue.cancelHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelHint', {}) ??
+                'Остановить незавершённые загрузки в группе? Сохранённые файлы останутся на устройстве',
+          'downloadQueue.cancelAllHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAllHint', {}) ??
+                'Остановить все незавершённые загрузки? Сохранённые файлы останутся на устройстве',
+          'downloadQueue.batchProgress' =>
+            ({required int count, required int total}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.batchProgress', {'count': count, 'total': total}) ??
+                'Завершено файлов — ${count} из ${total}',
+          'downloadQueue.noMatches' => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatches', {}) ?? 'Нет загрузок по этому фильтру',
+          'downloadQueue.showAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.showAll', {}) ?? 'Показать все',
+          'downloadQueue.shareIssues' => TranslationOverrides.string(_root.$meta, 'downloadQueue.shareIssues', {}) ?? 'Незавершённые отправки',
           'downloadQueue.queued' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queued', {}) ?? 'В очереди',
           'downloadQueue.prepared' => TranslationOverrides.string(_root.$meta, 'downloadQueue.prepared', {}) ?? 'В очереди',
           'downloadQueue.discovering' => TranslationOverrides.string(_root.$meta, 'downloadQueue.discovering', {}) ?? 'Поиск файлов',
@@ -6757,7 +6910,7 @@ extension on TranslationsRuRu {
           'downloadQueue.photosPermission' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosPermission', {}) ?? 'Нужен доступ к «Фото»',
           'downloadQueue.photosAmbiguous' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Проверь «Фото» перед повторным экспортом.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Проверь «Фото» перед повторным экспортом',
           'downloadQueue.storage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.storage', {}) ?? 'Хранилище недоступно',
           'downloadQueue.network' => TranslationOverrides.string(_root.$meta, 'downloadQueue.network', {}) ?? 'Ожидание сети',
           'downloadQueue.foregroundOnly' =>
@@ -6770,16 +6923,15 @@ extension on TranslationsRuRu {
           'downloadQueue.invalidContent' => TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidContent', {}) ?? 'Файл не прошёл проверку',
           'downloadQueue.siteCooldown' => TranslationOverrides.string(_root.$meta, 'downloadQueue.siteCooldown', {}) ?? 'Пауза по лимиту сайта',
           'downloadQueue.publicationAmbiguous' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ??
-                'Проверь сохранённый файл перед повторной попыткой.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Проверь сохранённый файл перед повторной попыткой',
           'downloadQueue.sourceRestricted' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRestricted', {}) ?? 'Источник заблокирован настройками контента',
           'downloadQueue.unknownError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.unknownError', {}) ?? 'Не удалось скачать файл',
           'downloadQueue.configurationChanged' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Настройки изменились. Повтори попытку.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Настройки изменились. Повтори попытку',
           'downloadQueue.readError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.readError', {}) ?? 'Не удалось загрузить очередь',
           'downloadQueue.actionError' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Не удалось выполнить действие. Попробуй снова.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Не удалось выполнить действие. Попробуй снова',
           'downloadQueue.actions' => TranslationOverrides.string(_root.$meta, 'downloadQueue.actions', {}) ?? 'Действия с загрузками',
           'downloadQueue.pause' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pause', {}) ?? 'Приостановить',
           'downloadQueue.resume' => TranslationOverrides.string(_root.$meta, 'downloadQueue.resume', {}) ?? 'Продолжить',
@@ -6792,13 +6944,13 @@ extension on TranslationsRuRu {
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryTitle', {}) ?? 'Снова экспортировать в «Фото»?',
           'downloadQueue.photosRetryWarning' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryWarning', {}) ??
-                'Сначала проверь «Фото». Если предыдущий экспорт удался, может появиться дубликат.',
+                'Сначала проверь «Фото». Если предыдущий экспорт удался, может появиться дубликат',
           'downloadQueue.exportAgain' => TranslationOverrides.string(_root.$meta, 'downloadQueue.exportAgain', {}) ?? 'Экспортировать снова',
           'downloadQueue.allBatches' => TranslationOverrides.string(_root.$meta, 'downloadQueue.allBatches', {}) ?? 'Все загрузки',
           'downloadQueue.resumeRequired' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeRequired', {}) ?? 'Нужно возобновить загрузки',
           'downloadQueue.systemStopped' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'Система остановила загрузки. Очередь сохранена.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'Система остановила загрузки. Очередь сохранена',
           'downloadQueue.empty' => TranslationOverrides.string(_root.$meta, 'downloadQueue.empty', {}) ?? 'Загрузок пока нет',
           'downloadQueue.downloads' => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloads', {}) ?? 'Загрузки',
           'downloadQueue.allItems' => TranslationOverrides.string(_root.$meta, 'downloadQueue.allItems', {}) ?? 'Все',
@@ -6813,23 +6965,23 @@ extension on TranslationsRuRu {
           'downloadQueue.settingsError' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.settingsError', {}) ?? 'Не удалось загрузить настройки',
           'downloadQueue.missingPresetSource' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Выбери источник для этого шаблона.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Выбери источник для этого шаблона',
           'downloadQueue.presetNameRequired' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Введи название шаблона.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Введи название шаблона',
           'downloadQueue.presetError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetError', {}) ?? 'Не удалось сохранить шаблон',
           'downloadQueue.invalidForm' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ??
-                'Количество и начальная страница должны быть больше нуля, а задержка — неотрицательной.',
+                'Проверь количество постов, начальную страницу и задержку загрузки',
           'downloadQueue.sourceRequired' => TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRequired', {}) ?? 'Выбери источник',
           'downloadQueue.storageRequired' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Нужен доступ к хранилищу.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Нужен доступ к хранилищу',
           'downloadQueue.batchError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchError', {}) ?? 'Не удалось добавить загрузки',
           'downloadQueue.additionalSources' => TranslationOverrides.string(_root.$meta, 'downloadQueue.additionalSources', {}) ?? 'Другие источники',
           'downloadQueue.amountHint' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ??
-                'Уникальные посты, прошедшие фильтры. Существующие файлы пропускаются без поиска замены.',
+                'Уникальные посты, прошедшие фильтры. Существующие файлы пропускаются без поиска замены',
           'downloadQueue.startingPage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.startingPage', {}) ?? 'Начальная страница',
-          'downloadQueue.pageHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Нумерация страниц начинается с 1.',
+          'downloadQueue.pageHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Нумерация страниц начинается с 1',
           'downloadQueue.destination' => TranslationOverrides.string(_root.$meta, 'downloadQueue.destination', {}) ?? 'Папка сохранения',
           'downloadQueue.loading' => TranslationOverrides.string(_root.$meta, 'downloadQueue.loading', {}) ?? 'Загрузка…',
           'downloadQueue.quality' => TranslationOverrides.string(_root.$meta, 'downloadQueue.quality', {}) ?? 'Качество',
@@ -6837,30 +6989,51 @@ extension on TranslationsRuRu {
           'downloadQueue.sample' => TranslationOverrides.string(_root.$meta, 'downloadQueue.sample', {}) ?? 'Уменьшенная версия',
           'downloadQueue.replace' => TranslationOverrides.string(_root.$meta, 'downloadQueue.replace', {}) ?? 'Заменять существующие файлы',
           'downloadQueue.skipHint' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Если выключено, существующие файлы пропускаются.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Если выключено, существующие файлы пропускаются',
           'downloadQueue.advanced' => TranslationOverrides.string(_root.$meta, 'downloadQueue.advanced', {}) ?? 'Дополнительно',
           'downloadQueue.delayHint' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ??
-                'Минимальная задержка — 1 секунда. Более строгие ограничения источника сохраняются.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ?? 'Шаг — 100 мс. Сайт может потребовать более долгого ожидания',
           'downloadQueue.presets' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presets', {}) ?? 'Сохранённые шаблоны',
           'downloadQueue.choosePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.choosePreset', {}) ?? 'Выбрать шаблон',
           'downloadQueue.presetName' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetName', {}) ?? 'Название шаблона',
           'downloadQueue.savePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.savePreset', {}) ?? 'Сохранить шаблон',
           'downloadQueue.newPreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.newPreset', {}) ?? 'Новый шаблон',
           'downloadQueue.deletePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.deletePreset', {}) ?? 'Удалить шаблон',
-          'downloadQueue.durabilityHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ?? 'Очередь хранится на этом устройстве. Загрузки продолжаются, пока это разрешает система. При остановке поиска уже найденные файлы могут скачиваться дальше. Открой приложение, чтобы завершить поиск.',
+          'downloadQueue.durabilityHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ?? 'Очередь хранится на этом устройстве. Загрузки продолжаются, пока это разрешает система. При остановке поиска уже найденные файлы могут скачиваться дальше. Открой приложение, чтобы завершить поиск',
           'downloadQueue.enqueueError' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ??
-                'Не удалось сохранить очередь загрузок. Проверь доступ к хранилищу.',
-          'downloadQueue.added' => TranslationOverrides.string(_root.$meta, 'downloadQueue.added', {}) ?? 'Добавлено в загрузки: {count}',
-          'downloadQueue.page' => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {}) ?? 'Страница {page}',
+                'Не удалось сохранить очередь загрузок. Проверь доступ к хранилищу',
+          'downloadQueue.added' =>
+            ({required num count}) =>
+                TranslationOverrides.plural(_root.$meta, 'downloadQueue.added', {'count': count}) ??
+                (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('ru_RU'))(
+                  count,
+                  one: 'В загрузки добавлен ${count} файл',
+                  few: 'В загрузки добавлено ${count} файла',
+                  many: 'В загрузки добавлено ${count} файлов',
+                  other: 'В загрузки добавлено ${count} файла',
+                ),
+          'downloadQueue.page' => ({
+            required int page,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {'page': page}) ?? 'Страница ${page}',
           'downloadQueue.selected' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {}) ?? 'Посты: {selected} / {requested} · Файлы: {files}',
+            ({required int selected, required int requested, required int files}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {'selected': selected, 'requested': requested, 'files': files}) ??
+                'Посты: ${selected} / ${requested} · Файлы: ${files}',
           'downloadQueue.counts' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {}) ??
-                'Сохранено: {saved} · Пропущено: {skipped} · Требуют внимания: {failed}',
+            ({required int saved, required int skipped, required int failed}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {'saved': saved, 'skipped': skipped, 'failed': failed}) ??
+                'Сохранено: ${saved} · Пропущено: ${skipped} · Требуют внимания: ${failed}',
           'downloadQueue.exhausted' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.exhausted', {}) ?? 'Поиск завершён. Найдено постов: {count}.',
+            ({required num count}) =>
+                TranslationOverrides.plural(_root.$meta, 'downloadQueue.exhausted', {'count': count}) ??
+                (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('ru_RU'))(
+                  count,
+                  one: 'Поиск завершён. Найден ${count} пост',
+                  few: 'Поиск завершён. Найдено ${count} поста',
+                  many: 'Поиск завершён. Найдено ${count} постов',
+                  other: 'Поиск завершён. Найдено ${count} поста',
+                ),
           'downloadQueue.retryItem' => TranslationOverrides.string(_root.$meta, 'downloadQueue.retryItem', {}) ?? 'Повторить',
           'downloadQueue.retrying' => TranslationOverrides.string(_root.$meta, 'downloadQueue.retrying', {}) ?? 'Повторная попытка',
           'downloadQueue.timeout' => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeout', {}) ?? 'Время ожидания истекло',
@@ -6870,25 +7043,37 @@ extension on TranslationsRuRu {
           'downloadQueue.attempts' => TranslationOverrides.string(_root.$meta, 'downloadQueue.attempts', {}) ?? 'Попытки',
           'downloadQueue.notice' => TranslationOverrides.string(_root.$meta, 'downloadQueue.notice', {}) ?? 'Примечание',
           'downloadQueue.providerRenamed' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'Хранилище изменило имя файла.',
-          'downloadQueue.timeLeft' => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {}) ?? 'Осталось: {time}',
-          'downloadQueue.foundCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {}) ?? 'Найдено: {count} / {total}',
-          'downloadQueue.doneCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {}) ?? '{count} / {total}',
-          'downloadQueue.failedCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {}) ?? 'Требуют внимания: {count}',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'Хранилище изменило имя файла',
+          'downloadQueue.timeLeft' => ({
+            required String time,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {'time': time}) ?? 'Осталось: ${time}',
+          'downloadQueue.foundCount' =>
+            ({required int count, required int total}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {'count': count, 'total': total}) ??
+                'Найдено: ${count} / ${total}',
+          'downloadQueue.doneCount' => ({
+            required int count,
+            required int total,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {'count': count, 'total': total}) ?? '${count} / ${total}',
+          'downloadQueue.failedCount' => ({
+            required int count,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {'count': count}) ?? 'Требуют внимания: ${count}',
           'downloadQueue.cancelBatch' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelBatch', {}) ?? 'Отменить группу',
           'downloadQueue.cancelAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAll', {}) ?? 'Отменить все',
           'downloadQueue.resumeAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeAll', {}) ?? 'Продолжить все',
           'downloadQueue.noMatchingItems' => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatchingItems', {}) ?? 'Нет элементов',
-          'downloadQueue.downloadSelected' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {}) ?? 'Скачать выбранные: {count}',
+          'downloadQueue.downloadSelected' => ({
+            required int count,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {'count': count}) ?? 'Скачать выбранные: ${count}',
           'downloadQueue.selectionActions' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.selectionActions', {}) ?? 'Действия с выбранными',
           'downloadQueue.postCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.postCount', {}) ?? 'Количество постов',
           'downloadQueue.options' => TranslationOverrides.string(_root.$meta, 'downloadQueue.options', {}) ?? 'Параметры',
           'downloadQueue.skipExisting' => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipExisting', {}) ?? 'Пропускать существующие',
-          'downloadQueue.delaySeconds' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delaySeconds', {}) ?? 'Задержка (секунды)',
+          'downloadQueue.delayStep' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayStep', {}) ?? 'От 100 мс с шагом 100 мс',
           'downloadQueue.positiveNumber' => TranslationOverrides.string(_root.$meta, 'downloadQueue.positiveNumber', {}) ?? 'Введи число от 1',
-          'downloadQueue.delayMaximum' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Не более 3600 секунд',
+          'downloadQueue.delayMaximum' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Не более 3 600 000 мс (1 час)',
           'downloadQueue.filesAndPhotos' => TranslationOverrides.string(_root.$meta, 'downloadQueue.filesAndPhotos', {}) ?? '«Файлы» и «Фото»',
           'downloadQueue.save' => TranslationOverrides.string(_root.$meta, 'downloadQueue.save', {}) ?? 'Сохранить',
           'downloadQueue.close' => TranslationOverrides.string(_root.$meta, 'downloadQueue.close', {}) ?? 'Закрыть',

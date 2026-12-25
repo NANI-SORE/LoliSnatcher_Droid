@@ -7,6 +7,38 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lolisnatcher/src/downloads/contracts.dart';
 
+/// Queue and history partition batches. A mixed batch can match several
+/// filters within its section, including discovery before the first task.
+enum DownloadFilter {
+  queue("state NOT IN ('completed','skipped','cancelled')"),
+  active("state IN ('queued','prepared','transferring','finalizing','waitingNetwork','waitingRate')"),
+  paused("state = 'paused'"),
+  attention("state IN ('failed','needsAction')"),
+  history("state IN ('completed','skipped','cancelled')"),
+  saved("state = 'completed'"),
+  skipped("state = 'skipped'"),
+  cancelled("state = 'cancelled'");
+
+  const DownloadFilter(this.taskCondition);
+  final String taskCondition;
+
+  bool get isHistory => this == history || this == saved || this == skipped || this == cancelled;
+
+  String get batchCondition {
+    final matches = 'EXISTS (SELECT 1 FROM tasks WHERE batchId = b.id AND $taskCondition)';
+    const discovering = "b.discoveryDone = 0 AND b.state != 'cancelled'";
+    return switch (this) {
+      queue => '(($discovering) OR $matches)',
+      active => "((b.discoveryDone = 0 AND b.state = 'active' AND b.discoveryState = 'active') OR $matches)",
+      paused => "(($discovering AND (b.state = 'paused' OR b.discoveryState = 'paused')) OR $matches)",
+      attention => "((b.discoveryDone = 0 AND b.state = 'active' AND b.discoveryState = 'needsAction') OR $matches)",
+      history => 'NOT ${queue.batchCondition}',
+      saved || skipped => '${history.batchCondition} AND $matches',
+      cancelled => "${history.batchCondition} AND (b.state = 'cancelled' OR $matches)",
+    };
+  }
+}
+
 class DownloadStore {
   DownloadStore._(this.db);
   final Database db;
@@ -114,9 +146,16 @@ CREATE TABLE completion_events (
   Future<Map<String, dynamic>?> batch(String id) async =>
       (await db.query('batches', where: 'id = ?', whereArgs: [id], limit: 1)).firstOrNull;
 
-  Future<List<Map<String, dynamic>>> batches({String? batchId, int offset = 0, int limit = 100}) => db.rawQuery(
+  Future<List<Map<String, dynamic>>> batches({
+    String? batchId,
+    DownloadFilter? filter,
+    bool includePreview = false,
+    int offset = 0,
+    int limit = 100,
+  }) => db.rawQuery(
     '''
-    SELECT b.*, COUNT(t.id) AS total,
+    WITH summaries AS (
+    SELECT b.*, COUNT(t.id) AS total, MIN(t.rowid) AS firstRow,
       SUM(CASE WHEN t.state = 'completed' THEN 1 ELSE 0 END) AS saved,
       SUM(CASE WHEN t.state = 'skipped' THEN 1 ELSE 0 END) AS skipped,
       SUM(CASE WHEN t.state IN ('failed','needsAction') THEN 1 ELSE 0 END) AS failed,
@@ -124,11 +163,19 @@ CREATE TABLE completion_events (
       SUM(CASE WHEN t.state = 'paused' THEN 1 ELSE 0 END) AS paused,
       SUM(CASE WHEN t.state = 'waitingNetwork' THEN 1 ELSE 0 END) AS waitingNetwork,
       SUM(CASE WHEN t.state = 'waitingRate' THEN 1 ELSE 0 END) AS waitingRate,
+      SUM(CASE WHEN t.state = 'transferring' THEN 1 ELSE 0 END) AS transferring,
       SUM(CASE WHEN t.state IN ('transferring','finalizing') THEN 1 ELSE 0 END) AS running,
       SUM(CASE WHEN t.state IN ('queued','prepared','waitingNetwork','waitingRate') THEN 1 ELSE 0 END) AS waiting
-    FROM batches b LEFT JOIN tasks t ON t.batchId = b.id
-    ${batchId == null ? '' : 'WHERE b.id = ?'}
-    GROUP BY b.id ORDER BY b.created DESC, b.id LIMIT ? OFFSET ?''',
+    FROM (
+      SELECT * FROM batches b WHERE ${filter?.batchCondition ?? '1'}
+      ${batchId == null ? '' : 'AND b.id = ?'}
+      ORDER BY b.created DESC, b.id LIMIT ? OFFSET ?
+    ) b LEFT JOIN tasks t ON t.batchId = b.id
+    GROUP BY b.id
+    )
+    SELECT summaries.*
+      ${includePreview ? ', (SELECT payload FROM tasks WHERE rowid = summaries.firstRow) AS firstPayload' : ''}
+    FROM summaries ORDER BY created DESC, id''',
     [?batchId, limit.clamp(1, 100), offset],
   );
 
@@ -214,28 +261,21 @@ CREATE TABLE completion_events (
     return rows.isEmpty ? null : DownloadTask.fromRow(rows.first);
   }
 
-  Future<List<DownloadTask>> tasks({String? batchId, String? filter, int offset = 0, int limit = 100}) async {
+  Future<List<DownloadTask>> tasks({String? batchId, DownloadFilter? filter, int offset = 0, int limit = 100}) async {
     final clauses = <String>[];
     final args = <Object?>[];
     if (batchId != null) {
       clauses.add('batchId = ?');
       args.add(batchId);
     }
-    switch (filter) {
-      case 'attention':
-        clauses.add("state IN ('failed','needsAction')");
-      case 'complete':
-        clauses.add("state IN ('completed','skipped','cancelled')");
-      case 'active':
-        clauses.add(
-          "state IN ('queued','prepared','transferring','finalizing','paused','waitingNetwork','waitingRate')",
-        );
-    }
+    if (filter != null) clauses.add(filter.taskCondition);
     final rows = await db.query(
       'tasks',
       where: clauses.isEmpty ? null : clauses.join(' AND '),
       whereArgs: args,
-      orderBy: 'rowid',
+      orderBy: filter == DownloadFilter.active
+          ? "CASE WHEN state IN ('transferring','finalizing') THEN 0 WHEN state = 'prepared' AND received > 0 THEN 1 ELSE 2 END, rowid"
+          : 'rowid',
       limit: limit.clamp(1, 100),
       offset: offset,
     );
@@ -599,16 +639,27 @@ CREATE TABLE completion_events (
     final countsSelected = (await db.rawQuery(
       "SELECT COALESCE(SUM(selectedCount),0) AS selected, COALESCE(SUM(requestedCount),0) AS requested FROM batches WHERE discoveryDone = 0 AND state = 'active' AND discoveryState = 'active'",
     )).single;
+    final totals = {
+      for (final row in counts) row['state']! as String: row['count']! as int,
+      'discovery': discovery.single['count']! as int,
+    };
+    final pending = const [
+      'queued',
+      'prepared',
+      'transferring',
+      'finalizing',
+      'waitingNetwork',
+      'waitingRate',
+      'discovery',
+    ].fold(0, (sum, state) => sum + (totals[state] ?? 0));
     return {
-      if (notificationProgress) 'notificationProgress': await _notificationProgress(),
-      'unfinishedBatches': (await db.rawQuery('''
-        SELECT COUNT(*) AS count FROM batches b WHERE b.state != 'cancelled' AND
-          (b.discoveryDone = 0 OR EXISTS (SELECT 1 FROM tasks t WHERE t.batchId = b.id
-            AND t.state NOT IN ('completed','skipped','cancelled')))
-      ''')).single['count'],
+      if (notificationProgress && pending > 0) 'notificationProgress': await _notificationProgress(),
+      'unfinishedBatches': (await db.rawQuery(
+        'SELECT COUNT(*) AS count FROM batches b WHERE ${DownloadFilter.queue.batchCondition}',
+      )).single['count'],
       'runtimeError': runtimeError.firstOrNull?['value'],
-      for (final row in counts) row['state']! as String: row['count'],
-      'discovery': discovery.single['count'],
+      ...totals,
+      'pending': pending,
       'discoveryAttention': discoveryAttention.single['count'],
       'discoveryPaused': discoveryPaused.single['count'],
       'discoverySelected': countsSelected['selected'],
