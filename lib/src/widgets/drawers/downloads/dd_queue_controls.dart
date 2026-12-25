@@ -1,183 +1,185 @@
 import 'package:flutter/material.dart';
+
 import 'package:get/get.dart';
-import 'package:lolisnatcher/src/downloads/download_localizations.dart';
-import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_controller.dart';
+
+import 'package:lolisnatcher/gen/strings.g.dart';
+import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_action_label.dart';
+import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_presentation.dart';
 
 class DDQueueControls extends StatefulWidget {
-  const DDQueueControls({required this.controller, super.key});
-  final DownloadsDrawerController controller;
+  const DDQueueControls({this.batch, this.compact = false, this.iconOnly = false, this.history = false, super.key});
+
+  final Map<String, dynamic>? batch;
+  final bool compact;
+  final bool iconOnly;
+  final bool history;
+
   @override
   State<DDQueueControls> createState() => _DDQueueControlsState();
 }
 
 class _DDQueueControlsState extends State<DDQueueControls> {
-  bool _busy = false, _failed = false;
-  Future<void> _command(String command) async {
+  final handler = SnatchHandler.instance;
+  bool _busy = false;
+
+  Future<void> _command(String command, String label) async {
     if (_busy) return;
-    setState(() {
-      _busy = true;
-      _failed = false;
-    });
+    final id = widget.batch?['id'] as String?;
+    setState(() => _busy = true);
     try {
-      final handler = widget.controller.snatchHandler;
-      if (command == 'cancel') {
-        final count = handler.summary['unfinishedBatches'] as int? ?? 0;
+      if (command == 'cancel' || command == 'clear') {
+        final strings = context.loc.downloadQueue;
+        final hint = command == 'cancel'
+            ? (id == null ? strings.cancelAllHint : strings.cancelHint)
+            : (id == null ? strings.clearHint : strings.clearBatchHint);
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: Text(downloadText('cancelAll')),
-            content: Text(downloadText('batches', {'count': count})),
+            title: Text(label),
+            content: Text(hint),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(downloadText('close'))),
-              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(downloadText('cancelAll'))),
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(strings.close)),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(label)),
             ],
           ),
         );
         if (!mounted || confirmed != true) return;
       }
-      await handler.command(command);
+      await handler.command(command, batchId: id);
+      if (mounted && id != null && command == 'clear' && ModalRoute.isCurrentOf(context) == true) {
+        Navigator.of(context).pop();
+      }
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.loc.downloadQueue.actionError)));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Obx(() {
-    final handler = widget.controller.snatchHandler;
-    final summary = handler.summary;
-    int count(String state) => (summary[state] as num?)?.toInt() ?? 0;
-    final pending = [
-      'queued',
-      'prepared',
-      'transferring',
-      'finalizing',
-      'waitingNetwork',
-      'waitingRate',
-      'discovery',
-    ].fold(0, (a, b) => a + count(b));
-    final paused = count('paused') + count('discoveryPaused');
-    final failed = count('failed') + count('needsAction') + count('discoveryAttention');
-    final finished = count('completed') + count('skipped') + count('cancelled');
-    final hostNeedsResume = const [
-      'resumeRequired',
-      'executionError',
-      'storage',
-      'waitingSystem',
-      'scheduled',
-    ].contains(handler.status.value);
-    final needsResume = hostNeedsResume || pending == 0 && paused > 0;
-    final command = needsResume
-        ? 'resume'
-        : pending > 0
-        ? 'pause'
-        : failed > 0
-        ? 'retry'
-        : null;
-    final showPrimary =
-        command != null && (hostNeedsResume || count('unfinishedBatches') > 1 && handler.focusedBatch.value == null);
-    return Column(
+  Widget build(BuildContext context) {
+    final batch = widget.batch;
+    if (batch != null) {
+      return Obx(() {
+        final blocked = executionBlocked(handler.status.value);
+        final pending = batchFinding(batch) || batchCount(batch, 'waiting') + batchCount(batch, 'transferring') > 0;
+        return _buttons(
+          canPause: pending,
+          canResume: batchPaused(batch) || blocked && pending,
+          resumeFirst: blocked,
+          canRetry: batchAttention(batch) && batch['state'] != 'paused',
+          canCancel: batchUnfinished(batch),
+          canClear: !batchUnfinished(batch),
+          canRedownload: !batchUnfinished(batch) && batchCount(batch, 'total') > 0,
+        );
+      });
+    }
+    if (widget.history) return _buttons(canClear: true);
+    return Obx(() {
+      final summary = handler.summary;
+      final status = handler.status.value;
+      final resume = executionBlocked(status) || status == 'waitingSystem' || status == 'scheduled';
+      return _buttons(
+        canPause: batchCount(summary, 'pending') > batchCount(summary, 'finalizing'),
+        canResume: resume || batchCount(summary, 'paused') + batchCount(summary, 'discoveryPaused') > 0,
+        canRetry: attentionCount(summary) > 0,
+        canCancel: batchCount(summary, 'unfinishedBatches') > 0,
+        resumeFirst: resume,
+      );
+    });
+  }
+
+  Widget _buttons({
+    bool canPause = false,
+    bool canResume = false,
+    bool canRetry = false,
+    bool canCancel = false,
+    bool canClear = false,
+    bool canRedownload = false,
+    bool resumeFirst = false,
+  }) {
+    final all = widget.batch == null;
+    final strings = context.loc.downloadQueue;
+    final resume = all ? strings.resumeAll : strings.resume;
+    final actions = <String, (String, IconData)>{
+      if (resumeFirst && canResume) 'resume': (resume, Icons.play_arrow_rounded),
+      if (canPause) 'pause': (all ? strings.pauseAll : strings.pause, Icons.pause_rounded),
+      if (canResume && !resumeFirst) 'resume': (resume, Icons.play_arrow_rounded),
+      if (!widget.compact) ...{
+        if (canRetry) 'retry': (strings.retry, Icons.refresh),
+        if (canCancel) 'cancel': (all ? strings.cancelAll : strings.cancelBatch, Icons.close),
+        if (canRedownload) 'redownload': (strings.redownload, Icons.download_outlined),
+        if (canClear) 'clear': (all ? strings.clearHistory : strings.clearBatch, Icons.playlist_remove_rounded),
+      },
+    };
+    if (actions.isEmpty) return const SizedBox.shrink();
+    final first = actions.entries.first;
+    if (widget.compact) {
+      if (widget.iconOnly) {
+        return IconButton(
+          onPressed: _busy ? null : () => _command(first.key, first.value.$1),
+          tooltip: first.value.$1,
+          icon: Icon(first.value.$2),
+        );
+      }
+      return TextButton.icon(
+        style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+        onPressed: _busy ? null : () => _command(first.key, first.value.$1),
+        icon: Icon(first.value.$2),
+        label: Text(first.value.$1, maxLines: 2, overflow: TextOverflow.ellipsis),
+      );
+    }
+    // On a filtered list global actions must retain their explicit "all" labels.
+    final primary = !all && (first.key == 'pause' || first.key == 'resume' || first.key == 'retry');
+    if (primary) actions.remove(first.key);
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 4, 6),
-          child: Row(
-            children: [
-              Expanded(child: Text(downloadText('downloads'), style: Theme.of(context).textTheme.titleLarge)),
-              if (showPrimary)
-                IconButton(
-                  tooltip: downloadText(
-                    command == 'pause'
-                        ? 'pauseAll'
-                        : command == 'resume'
-                        ? 'resumeAll'
-                        : 'retry',
-                  ),
-                  onPressed: _busy ? null : () => _command(command),
-                  icon: Icon(
-                    command == 'pause'
-                        ? Icons.pause_rounded
-                        : command == 'resume'
-                        ? Icons.play_arrow_rounded
-                        : Icons.refresh,
-                  ),
-                ),
-              if (pending + paused + failed + finished > 0)
-                PopupMenuButton<String>(
-                  enabled: !_busy,
-                  tooltip: downloadText('actions'),
-                  onSelected: _command,
-                  itemBuilder: (_) => [
-                    if (pending > 0 && (!showPrimary || command != 'pause'))
-                      PopupMenuItem(
-                        value: 'pause',
-                        child: DDActionLabel(icon: Icons.pause_rounded, label: downloadText('pauseAll')),
-                      ),
-                    if ((paused > 0 || needsResume) && (!showPrimary || command != 'resume'))
-                      PopupMenuItem(
-                        value: 'resume',
-                        child: DDActionLabel(
-                          icon: Icons.play_arrow_rounded,
-                          label: downloadText('resumeAll'),
-                          count: count('paused') > 0 ? count('paused') : null,
-                        ),
-                      ),
-                    if (failed > 0 && (!showPrimary || command != 'retry'))
-                      PopupMenuItem(
-                        value: 'retry',
-                        child: DDActionLabel(
-                          icon: Icons.refresh,
-                          label: downloadText('retry'),
-                          count: count('failed') + count('needsAction') > 0
-                              ? count('failed') + count('needsAction')
-                              : null,
-                        ),
-                      ),
-                    if (pending + paused + failed > 0)
-                      PopupMenuItem(
-                        value: 'cancel',
-                        child: DDActionLabel(icon: Icons.close, label: downloadText('cancelAll')),
-                      ),
-                    if (finished > 0)
-                      PopupMenuItem(
-                        value: 'clear',
-                        child: DDActionLabel(
-                          icon: Icons.playlist_remove,
-                          label: downloadText('clearHistory'),
-                          count: finished,
-                        ),
-                      ),
-                  ],
+        if (primary)
+          IconButton(
+            tooltip: first.value.$1,
+            onPressed: _busy ? null : () => _command(first.key, first.value.$1),
+            icon: Icon(first.value.$2),
+          ),
+        if (actions.isNotEmpty)
+          PopupMenuButton<String>(
+            enabled: !_busy,
+            tooltip: strings.actions,
+            onSelected: (command) => _command(command, actions[command]!.$1),
+            itemBuilder: (_) => [
+              for (final entry in actions.entries)
+                PopupMenuItem(
+                  value: entry.key,
+                  child: DDActionLabel(icon: entry.value.$2, label: entry.value.$1),
                 ),
             ],
           ),
-        ),
-        if (pending + paused + failed + finished > 0)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Wrap(
-                spacing: 14,
-                runSpacing: 6,
-                children: [
-                  for (final entry in [
-                    ('activeItems', Icons.downloading_outlined, pending - count('discovery')),
-                    ('paused', Icons.pause_circle_outline, count('paused')),
-                    ('completed', Icons.check_circle_outline, count('completed')),
-                    ('skipped', Icons.file_download_done, count('skipped')),
-                    ('needsAction', Icons.error_outline, count('failed') + count('needsAction')),
-                  ])
-                    if (entry.$3 > 0) DDStatusCount(icon: entry.$2, label: downloadText(entry.$1), count: entry.$3),
-                ],
-              ),
-            ),
-          ),
-        if (_busy) const LinearProgressIndicator(minHeight: 2),
-        if (_failed) Padding(padding: const EdgeInsets.all(8), child: Text(downloadText('actionError'))),
       ],
+    );
+  }
+}
+
+class DDExecutionStatus extends StatelessWidget {
+  const DDExecutionStatus({super.key});
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+    final handler = SnatchHandler.instance;
+    final status = handler.status.value;
+    final blocked = executionBlocked(status);
+    final label = executionStatusText(status);
+    if (label == null || !blocked && !handler.active.value) return const SizedBox.shrink();
+    return ListTile(
+      leading: Icon(blocked ? Icons.error_outline : Icons.schedule),
+      title: Text(label),
+      subtitle: status == 'executionError'
+          ? Text(downloadErrorText(handler.summary['runtimeError'] as String?))
+          : status == 'resumeRequired'
+          ? Text(context.loc.downloadQueue.systemStopped)
+          : null,
     );
   });
 }

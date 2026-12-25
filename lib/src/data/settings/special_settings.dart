@@ -21,6 +21,7 @@ import 'package:lolisnatcher/src/widgets/common/cancel_button.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/widgets/common/ok_button.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
+import 'package:lolisnatcher/src/widgets/common/storage_folder_text.dart';
 import 'package:lolisnatcher/src/widgets/settings/booru_editing_scope.dart';
 import 'package:lolisnatcher/src/widgets/settings/setting_builder.dart';
 
@@ -1272,7 +1273,9 @@ class _DirectoryPickerSettingWidget extends StatelessWidget {
           children: [
             SettingsButton(
               name: localization.title(ctx),
-              subtitle: scopedVal.isEmpty ? null : Text(ctx.loc.settings.cache.currentPath(path: scopedVal)),
+              subtitle: scopedVal.isEmpty
+                  ? null
+                  : StorageFolderText(scopedVal, format: (folder) => ctx.loc.settings.cache.currentPath(path: folder)),
               icon: const Icon(Icons.folder_outlined),
               action: () async {
                 if (Platform.isAndroid) {

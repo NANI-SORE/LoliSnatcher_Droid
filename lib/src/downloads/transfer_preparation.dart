@@ -24,6 +24,7 @@ Future<PreparedTransfer> prepareTransfer({
   Map<String, dynamic>? policy,
   bool overwrite = false,
   int? cooldownMs,
+  bool useBatchDelay = false,
   Future<String> Function(String)? cookiesOverride,
 }) async {
   final output = policy ?? configuration.policy(source.name ?? '');
@@ -69,16 +70,15 @@ Future<PreparedTransfer> prepareTransfer({
     destination: DestinationRef.fromJson(downloadMap(output['destination'])),
     item: itemJson,
     headers: headers,
-    cooldownMs: max(
-      1000,
-      max(
-        cooldownMs ?? 0,
-        max(
-          (output['cooldownMs'] as num?)?.toInt() ?? 0,
-          (configuration.policy(source.name ?? '')['cooldownMs'] as num?)?.toInt() ?? 0,
-        ),
+    cooldownMs: RateLimitPolicy.forDownload(
+      cooldownMs: cooldownMs ?? 1000,
+      sourceCooldownMs: max(
+        (output['cooldownMs'] as num?)?.toInt() ?? 0,
+        (configuration.policy(source.name ?? '')['cooldownMs'] as num?)?.toInt() ?? 0,
       ),
-    ),
+      useBatchDelay: useBatchDelay,
+    ).delayMs,
+    useBatchDelay: useBatchDelay,
     overwrite: overwrite,
     writeJson: output['writeJson'] == true,
     quality: sample ? 'sample' : 'original',

@@ -7,7 +7,6 @@ import 'package:lolisnatcher/src/data/booru_item.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/settings/setting_key.dart';
 import 'package:lolisnatcher/src/data/settings/share_action.dart';
-import 'package:lolisnatcher/src/data/tag_type.dart';
 import 'package:lolisnatcher/src/data/tag.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler_factory.dart';
 import 'package:lolisnatcher/src/handlers/booru_handler.dart';
@@ -16,7 +15,6 @@ import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/widgets/gallery/image_search_dialog.dart';
-import 'package:lolisnatcher/src/handlers/tag_handler.dart';
 import 'package:lolisnatcher/src/services/gallery_share_service.dart';
 import 'package:lolisnatcher/src/services/get_perms.dart';
 import 'package:lolisnatcher/src/utils/extensions.dart';
@@ -25,6 +23,7 @@ import 'package:lolisnatcher/src/widgets/common/confirm_button.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
 import 'package:lolisnatcher/src/widgets/common/kaomoji.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
+import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_preview_tags.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/selected_preview_sheet.dart';
 import 'package:lolisnatcher/src/widgets/gallery/share_action_dialog.dart';
 import 'package:lolisnatcher/src/widgets/preview/image_compare_dialog.dart';
@@ -184,7 +183,7 @@ class DownloadsDrawerController {
         builder: (_) => SelectedPreviewSheet(
           tab: controller.currentTab,
           itemsMatchingTagQuery: controller._itemsMatchingTagQuery,
-          selectedPreviewTags: controller._selectedPreviewTags,
+          selectedPreviewTags: sortedPreviewTags,
           searchSuggestions: controller._selectedPreviewSearchSuggestions,
           onReorderItem: controller._reorderSelectedPreviewItem,
           onShowItemInfo: controller._showSelectedItemInfo,
@@ -211,7 +210,7 @@ class DownloadsDrawerController {
         tab: currentTab,
         initialItem: item,
         initialIndex: index,
-        selectedPreviewTags: _selectedPreviewTags,
+        selectedPreviewTags: sortedPreviewTags,
         onMoveItem: _moveSelectedItem,
       ),
     );
@@ -258,39 +257,13 @@ class DownloadsDrawerController {
     currentTab.selected.assignAll(selected);
   }
 
-  List<Tag> _selectedPreviewTags(BooruItem item) {
-    final tagHandler = TagHandler.instance;
-    final tags = item.tagsList.map((tag) {
-      final cachedType = tag.tagType.isNone ? tagHandler.getTag(tag.fullString).tagType : tag.tagType;
-      final type = tag.tagType.isNone && !cachedType.isNone ? cachedType : tag.tagType;
-
-      return Tag(
-        tag.fullString,
-        tagType: type,
-      );
-    }).toList();
-
-    tags.sort((a, b) {
-      final typeComparison = _selectedPreviewTagTypeSortOrder(a.tagType).compareTo(
-        _selectedPreviewTagTypeSortOrder(b.tagType),
-      );
-      if (typeComparison != 0) {
-        return typeComparison;
-      }
-
-      return a.fullString.compareTo(b.fullString);
-    });
-
-    return tags;
-  }
-
   List<Tag> _selectedPreviewSearchSuggestions(String rawToken) {
     final token = rawToken.trim().toLowerCase();
     final normalizedToken = token.startsWith('-') ? token.substring(1) : token;
     final suggestionsByName = <String, Tag>{};
 
     for (final item in currentSelected) {
-      for (final tag in _selectedPreviewTags(item)) {
+      for (final tag in sortedPreviewTags(item)) {
         final name = tag.fullString.trim();
         if (name.isEmpty) {
           continue;
@@ -323,14 +296,7 @@ class DownloadsDrawerController {
         }
       }
 
-      final typeComparison = _selectedPreviewTagTypeSortOrder(a.tagType).compareTo(
-        _selectedPreviewTagTypeSortOrder(b.tagType),
-      );
-      if (typeComparison != 0) {
-        return typeComparison;
-      }
-
-      return a.fullString.compareTo(b.fullString);
+      return comparePreviewTags(a, b);
     });
 
     return suggestions.take(40).toList();
@@ -968,10 +934,6 @@ class DownloadsDrawerController {
     scrollController.dispose();
     _handlerCache.clear();
   }
-}
-
-int _selectedPreviewTagTypeSortOrder(TagType type) {
-  return TagType.values.indexOf(type);
 }
 
 class _DismissibleConstrainedBottomSheet extends StatelessWidget {

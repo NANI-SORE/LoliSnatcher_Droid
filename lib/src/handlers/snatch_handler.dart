@@ -3,7 +3,6 @@ import 'package:lolisnatcher/src/services/offline_media_resolver.dart';
 import 'package:lolisnatcher/src/services/offline_thumbnail_service.dart';
 import 'package:lolisnatcher/src/handlers/tag_filter_handler.dart';
 import 'package:dio/dio.dart';
-import 'package:lolisnatcher/src/downloads/download_localizations.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -336,27 +335,25 @@ class SnatchHandler with WidgetsBindingObserver {
     if (_polling || _store == null || _restoring) return;
     _polling = true;
     try {
-      final data = await _store!.summary();
+      final data = await _store!.summary(notificationProgress: true);
+      final candidates = (data['activeTasks'] as List)
+          .map((row) => DownloadTask.fromRow(downloadMap(row)))
+          .toList();
+      // Between transfers, show the next files without marking them as in flight.
+      data['previewTasks'] = candidates.isEmpty && (data['pending'] as int) > (data['discovery'] as int)
+          ? await _store!.tasks(filter: DownloadFilter.active, limit: 3)
+          : candidates;
       summary.value = data;
       attention.value =
           (data['failed'] as int? ?? 0) +
           (data['needsAction'] as int? ?? 0) +
           (data['discoveryAttention'] as int? ?? 0);
-      final candidates = data['activeTasks'] as List? ?? [];
-      final first = candidates.isEmpty ? null : DownloadTask.fromRow(downloadMap(candidates.first));
+      final first = candidates.firstOrNull;
       _activeTaskId = first?.id;
       activeItem.value = first == null ? null : BooruItem.fromMap(first.transfer.item);
       received.value = first?.received ?? 0;
       total.value = first?.total ?? 0;
-      active.value =
-          (data['queued'] as int? ?? 0) +
-              (data['waitingNetwork'] as int? ?? 0) +
-              (data['waitingRate'] as int? ?? 0) +
-              (data['transferring'] as int? ?? 0) +
-              (data['prepared'] as int? ?? 0) +
-              (data['finalizing'] as int? ?? 0) +
-              (data['discovery'] as int? ?? 0) >
-          0;
+      active.value = (data['pending'] as int) > 0;
       if (first != null) {
         final source = SettingsHandler.instance.booruList.where((s) => s.name == first.transfer.sourceName).firstOrNull;
         current.value = source == null
@@ -367,12 +364,12 @@ class SnatchHandler with WidgetsBindingObserver {
       }
       queueProgress.value = 0;
       // Recompute transient errors on every successful read on every platform.
-      status.value = active.value ? 'running' : 'idle';
+      var execution = active.value ? 'running' : 'idle';
       if (Platform.isAndroid || Platform.isIOS) {
-        status.value = await downloadPlatform.invokeMethod<String>('executionState') ?? '';
-        if (Platform.isAndroid && active.value && status.value == 'idle') status.value = 'resumeRequired';
-        if (_launchFailed && status.value != 'running') status.value = 'resumeRequired';
-        if (status.value == 'resumeRequired') attention.value++;
+        execution = await downloadPlatform.invokeMethod<String>('executionState') ?? '';
+        if (Platform.isAndroid && active.value && execution == 'idle') execution = 'resumeRequired';
+        if (_launchFailed && execution != 'running') execution = 'resumeRequired';
+        if (execution == 'resumeRequired' && !active.value) execution = 'idle';
         if (_foreground &&
             LocalAuthHandler.instance.isAuthenticated.value == true &&
             SearchHandler.instance.mainDrawerKey.currentState is InnerDrawerState) {
@@ -386,10 +383,9 @@ class SnatchHandler with WidgetsBindingObserver {
           }
         }
       }
-      if (data['runtimeError'] != null && active.value) {
-        status.value = 'executionError';
-        attention.value++;
-      }
+      if (data['runtimeError'] != null && active.value) execution = 'executionError';
+      status.value = execution;
+      if (execution == 'resumeRequired' || execution == 'executionError') attention.value++;
       await _completionEvents();
       await _notices?.check();
       revision.value++;
@@ -610,10 +606,10 @@ class SnatchHandler with WidgetsBindingObserver {
         });
       });
       await _start();
-      _message(downloadText('added', {'count': booruItems.length}));
+      _message(loc.downloadQueue.added(count: booruItems.length));
       return true;
     } catch (_) {
-      _message(downloadText('enqueueError'), error: true);
+      _message(loc.downloadQueue.enqueueError, error: true);
       return false;
     }
   }
@@ -623,6 +619,7 @@ class SnatchHandler with WidgetsBindingObserver {
     String amount,
     int cooldown,
     Booru booru, {
+    bool useBatchDelay = true,
     int startPage = 1,
     String? quality,
     bool overwrite = false,
@@ -633,6 +630,7 @@ class SnatchHandler with WidgetsBindingObserver {
       amount,
       cooldown,
       booru,
+      useBatchDelay: useBatchDelay,
       startPage: startPage,
       quality: quality,
       overwrite: overwrite,
@@ -645,6 +643,7 @@ class SnatchHandler with WidgetsBindingObserver {
     String amount,
     int cooldown,
     Booru booru, {
+    required bool useBatchDelay,
     int startPage = 1,
     String? quality,
     bool overwrite = false,
@@ -676,12 +675,12 @@ class SnatchHandler with WidgetsBindingObserver {
           'sources': policies,
           'overwrite': overwrite,
           'delayMs': cooldown,
+          if (useBatchDelay) 'useBatchDelay': true,
           'notifications': selected.every((source) => SX.downloadNotifications.valueForBooru(source.name)),
         },
       ),
     );
     await _start(discovery: true);
-    focusedBatch.value = id;
     return id;
   }
 

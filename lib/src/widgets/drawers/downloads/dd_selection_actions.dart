@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lolisnatcher/gen/strings.g.dart';
-import 'package:lolisnatcher/src/downloads/download_localizations.dart';
 import 'package:lolisnatcher/src/pages/snatcher_page.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/dd_controller.dart';
 import 'package:lolisnatcher/src/widgets/drawers/downloads/hidden_items_page.dart';
@@ -35,11 +34,11 @@ class DDSelectionActions extends StatelessWidget {
               onPressed: () => controller.onStartSnatching(context, false),
               onLongPress: () => controller.onStartSnatching(context, true),
               icon: const Icon(Icons.download_outlined),
-              label: Text(downloadText('downloadSelected', {'count': selected.length})),
+              label: Text(context.loc.downloadQueue.downloadSelected(count: selected.length)),
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: downloadText('selectionActions'),
+            tooltip: context.loc.downloadQueue.selectionActions,
             onSelected: (action) async {
               switch (action) {
                 case 'hidden':
@@ -73,7 +72,7 @@ class DDSelectionActions extends StatelessWidget {
                 value: 'again',
                 child: DDActionLabel(
                   icon: Icons.download_outlined,
-                  label: downloadText('redownload'),
+                  label: context.loc.downloadQueue.redownload,
                   count: selected.length,
                 ),
               ),
@@ -128,44 +127,65 @@ class DDNavigationButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    child: Row(
-      children: [
-        Expanded(
-          child: FilledButton.tonalIcon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SnatcherPage())),
-            icon: const Icon(Icons.add),
-            label: Text(context.loc.snatcher.title),
-          ),
-        ),
-        const SizedBox(width: 4),
-        IconButton(
-          onLongPress: onSelectByQuery == null
-              ? null
-              : () async {
-                  if (await onSelectByQuery!(context)) toggleDrawer();
-                },
-          tooltip: context.loc.selectAll,
-          onPressed: () {
-            final tab = controller.currentTabOrNull;
-            if (tab == null) return;
-            final items = tab.booruHandler.filteredFetched;
-            tab.selected.addAll(items.where((item) => !tab.selected.contains(item)));
-            toggleDrawer();
-          },
-          icon: const Icon(Icons.select_all),
-        ),
-        IconButton(
-          tooltip: context.loc.snatcher.snatchingHistory,
-          onPressed: controller.settingsHandler.booruList.any((b) => b.type?.isDownloads == true)
-              ? () {
-                  final source = controller.settingsHandler.booruList.where((b) => b.type?.isDownloads == true).first;
-                  controller.searchHandler.addTabByString('', switchToNew: true, customBooru: source);
-                  toggleDrawer();
-                }
-              : null,
-          icon: const Icon(Icons.photo_library_outlined),
-        ),
-      ],
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = constraints.maxWidth < 260 || MediaQuery.textScalerOf(context).scale(16) > 18;
+        final add = FilledButton.tonalIcon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SnatcherPage())),
+          icon: const Icon(Icons.add),
+          label: Text(context.loc.snatcher.title),
+        );
+        final actions = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onLongPress: onSelectByQuery == null
+                  ? null
+                  : () async {
+                      if (await onSelectByQuery!(context)) toggleDrawer();
+                    },
+              tooltip: context.loc.selectAll,
+              onPressed: () {
+                final tab = controller.currentTabOrNull;
+                if (tab == null) return;
+                final items = tab.booruHandler.filteredFetched;
+                tab.selected.addAll(items.where((item) => !tab.selected.contains(item)));
+                toggleDrawer();
+              },
+              icon: const Icon(Icons.select_all),
+            ),
+            IconButton(
+              tooltip: context.loc.downloadQueue.savedFiles,
+              onPressed: controller.settingsHandler.booruList.any((b) => b.type?.isDownloads == true)
+                  ? () {
+                      final source = controller.settingsHandler.booruList
+                          .where((b) => b.type?.isDownloads == true)
+                          .first;
+                      controller.searchHandler.addTabByString('', switchToNew: true, customBooru: source);
+                      toggleDrawer();
+                    }
+                  : null,
+              icon: const Icon(Icons.photo_library_outlined),
+            ),
+          ],
+        );
+        if (narrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              add,
+              Center(child: actions),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: add),
+            const SizedBox(width: 4),
+            actions,
+          ],
+        );
+      },
     ),
   );
 }

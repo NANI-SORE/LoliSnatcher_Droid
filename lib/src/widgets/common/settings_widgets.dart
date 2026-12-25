@@ -1056,6 +1056,7 @@ class SettingsTextInput extends StatefulWidget {
     this.numberButtons = false,
     this.alwaysShowNumberButtons = false,
     this.numberStep = 1,
+    this.snapToStep = false,
     this.numberMin = 0,
     this.numberMax = 100,
     this.trailingIcon,
@@ -1099,6 +1100,7 @@ class SettingsTextInput extends StatefulWidget {
   final bool numberButtons;
   final bool alwaysShowNumberButtons;
   final double numberStep;
+  final bool snapToStep;
   final double numberMin;
   final double numberMax;
   final Widget? trailingIcon;
@@ -1165,22 +1167,20 @@ class _SettingsTextInputState extends State<SettingsTextInput> {
     setState(() {});
   }
 
-  void stepNumberDown() {
-    if (widget.numberButtons) {
-      final double valueWithStep = (double.tryParse(widget.controller.text) ?? 0) - widget.numberStep;
-      final double newValue = valueWithStep >= widget.numberMin ? valueWithStep : widget.numberMin;
-      widget.controller.text = newValue.toStringAsFixed(newValue.truncateToDouble() == newValue ? 0 : 1);
-      onChangedCallback(widget.controller.text, numberStep: true);
+  void stepNumber({required bool up}) {
+    if (!widget.numberButtons) return;
+    final value = double.tryParse(widget.controller.text) ?? 0.0;
+    final step = widget.numberStep;
+    final double next;
+    if (widget.snapToStep) {
+      final steps = (value - widget.numberMin) / step;
+      final target = up ? steps.floorToDouble() + 1 : steps.ceilToDouble() - 1;
+      next = (widget.numberMin + target * step).clamp(widget.numberMin, widget.numberMax);
+    } else {
+      next = up ? min(value + step, widget.numberMax) : max(value - step, widget.numberMin);
     }
-  }
-
-  void stepNumberUp() {
-    if (widget.numberButtons) {
-      final double valueWithStep = (double.tryParse(widget.controller.text) ?? 0) + widget.numberStep;
-      final double newValue = valueWithStep <= widget.numberMax ? valueWithStep : widget.numberMax;
-      widget.controller.text = newValue.toStringAsFixed(newValue.truncateToDouble() == newValue ? 0 : 1);
-      onChangedCallback(widget.controller.text, numberStep: true);
-    }
+    widget.controller.text = next.toStringAsFixed(next.truncateToDouble() == next ? 0 : 1);
+    onChangedCallback(widget.controller.text, numberStep: true);
   }
 
   Widget buildNumberButton(VoidCallback stepFunc, IconData icon) {
@@ -1224,12 +1224,12 @@ class _SettingsTextInputState extends State<SettingsTextInput> {
         if (widget.numberButtons && (isFocused || widget.alwaysShowNumberButtons))
           Container(
             key: const Key('number-button-down'),
-            child: buildNumberButton(stepNumberDown, Icons.remove),
+            child: buildNumberButton(() => stepNumber(up: false), Icons.remove),
           ),
         if (widget.numberButtons && (isFocused || widget.alwaysShowNumberButtons))
           Container(
             key: const Key('number-button-up'),
-            child: buildNumberButton(stepNumberUp, Icons.add),
+            child: buildNumberButton(() => stepNumber(up: true), Icons.add),
           ),
         if (widget.clearable && isFocused && widget.controller.text.isNotEmpty)
           IconButton(

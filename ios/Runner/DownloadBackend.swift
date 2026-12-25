@@ -22,6 +22,10 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
   private var continuation: AnyObject?
   private var continuationRegistered = false
   private var pendingOpen: [String: String]?
+  private static func delaySeconds(_ milliseconds: Any?) -> TimeInterval {
+    max(100, (milliseconds as? NSNumber)?.doubleValue ?? 1000) / 1000
+  }
+
   func openNotification(_ info: [AnyHashable: Any]) {
     queue.async { self.pendingOpen = ["batchId": info["batchId"] as? String ?? ""] }
   }
@@ -217,13 +221,13 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
               deadline <= Date().timeIntervalSince1970
             if granted {
               self.externalLeases.formUnion(scopes)
-              try ledger.deferUntil(scopes, Date().timeIntervalSince1970 + max(1, (args["delayMs"] as? Double ?? 1000) / 1000))
+              try ledger.deferUntil(scopes, Date().timeIntervalSince1970 + Self.delaySeconds(args["delayMs"]))
             }
             value = granted
           case "releaseSite":
             self.externalLeases.remove("site:\(args["site"] ?? "")")
             self.externalLeases.remove("host:\(args["host"] ?? "")")
-            let floor = max(1, (args["delayMs"] as? Double ?? 1000) / 1000)
+            let floor = Self.delaySeconds(args["delayMs"])
             try ledger.deferUntil(["nativeGlobal"], Date().timeIntervalSince1970 + floor)
             self.pump()
           case "alert":
@@ -503,7 +507,7 @@ final class DownloadBackend: NSObject, URLSessionDownloadDelegate {
           }
           let payload = row["payload"] as? [String: Any] ?? [:]
           try ledger.deferUntil(["site:\(row["site"] ?? "")", "host:\(row["host"] ?? "")", "nativeGlobal"],
-            Date().timeIntervalSince1970 + max(1, (payload["cooldownMs"] as? Double ?? 1000) / 1000))
+            Date().timeIntervalSince1970 + Self.delaySeconds(payload["cooldownMs"]))
           if let error = error, row["state"] as? String == "downloading" {
             if let data = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
               try data.write(to: self.root.appendingPathComponent("\(id).resume"), options: .atomic)

@@ -3,18 +3,18 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 import 'package:lolisnatcher/src/data/booru.dart';
 import 'package:lolisnatcher/src/data/settings/setting_key.dart';
 import 'package:lolisnatcher/src/downloads/contracts.dart';
-import 'package:lolisnatcher/src/downloads/download_localizations.dart';
 import 'package:lolisnatcher/src/handlers/search_handler.dart';
 import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/handlers/snatch_handler.dart';
 import 'package:lolisnatcher/src/services/get_perms.dart';
 import 'package:lolisnatcher/src/widgets/common/settings_widgets.dart';
+import 'package:lolisnatcher/src/widgets/common/storage_folder_text.dart';
+import 'package:lolisnatcher/src/widgets/image/booru_favicon.dart';
 import 'package:lolisnatcher/src/widgets/preview/tag_search_query_editor_page.dart';
 
 class SnatcherPage extends StatefulWidget {
@@ -40,23 +40,23 @@ class _PresetNameDialogState extends State<_PresetNameDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(downloadText('savePreset')),
+    title: Text(context.loc.downloadQueue.savePreset),
     content: TextField(
       controller: name,
       autofocus: true,
       textInputAction: TextInputAction.done,
-      decoration: InputDecoration(labelText: downloadText('presetName')),
+      decoration: InputDecoration(labelText: context.loc.downloadQueue.presetName),
       onSubmitted: (value) {
         if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
       },
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(downloadText('cancel'))),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(context.loc.downloadQueue.cancel)),
       ValueListenableBuilder(
         valueListenable: name,
         builder: (context, value, _) => FilledButton(
           onPressed: value.text.trim().isEmpty ? null : () => Navigator.pop(context, value.text.trim()),
-          child: Text(downloadText('save')),
+          child: Text(context.loc.downloadQueue.save),
         ),
       ),
     ],
@@ -64,6 +64,9 @@ class _PresetNameDialogState extends State<_PresetNameDialog> {
 }
 
 class _SnatcherPageState extends State<SnatcherPage> {
+  static const _delayStep = RateLimitPolicy.minimumDelayMs;
+  static const _maxDelay = Duration.millisecondsPerHour;
+
   final handler = SnatchHandler.instance;
   final _form = GlobalKey<FormState>();
   final _options = ExpansibleController();
@@ -84,11 +87,15 @@ class _SnatcherPageState extends State<SnatcherPage> {
       additional.where((name) => !SettingsHandler.instance.booruList.any((s) => s.name == name));
   bool get supportsStart =>
       ![source, ..._additionalSources].any((s) => s.type?.isWorld == true || s.type?.isHydrus == true);
+
+  // Older presets and source defaults can fall between steps. Round up so
+  // loading them never shortens the configured wait.
+  int _steppedDelay(int ms) => ((ms.clamp(_delayStep, _maxDelay) + _delayStep - 1) ~/ _delayStep) * _delayStep;
+  String get _defaultDelay => _steppedDelay(SX.snatchCooldown.valueForBooru(source.name)).toString();
+
   void _sourceDefaults() {
     if (!_amountEdited) amount.text = SX.limit.valueForBooru(source.name).toString();
-    if (!_delayEdited) {
-      delay.text = (SX.snatchCooldown.valueForBooru(source.name).clamp(1000, 3600000) / 1000).toString();
-    }
+    if (!_delayEdited) delay.text = _defaultDelay;
     if (!_qualityEdited) quality = SX.snatchMode.valueForBooru(source.name).isSample ? 'Sample' : 'Original';
   }
 
@@ -129,15 +136,21 @@ class _SnatcherPageState extends State<SnatcherPage> {
         });
       }
     } catch (_) {
-      if (mounted && generation == _loadGeneration) setState(() => error = downloadText('settingsError'));
+      if (mounted && generation == _loadGeneration) setState(() => error = context.loc.downloadQueue.settingsError);
     }
   }
 
-  int get _delayMs => ((double.tryParse(delay.text) ?? 1) * 1000).round().clamp(1000, 3600000);
+  String? _delayError(String? text) {
+    final ms = int.tryParse(text ?? '');
+    if (ms != null && ms > _maxDelay) return context.loc.downloadQueue.delayMaximum;
+    if (ms == null || ms < _delayStep || ms % _delayStep != 0) return context.loc.downloadQueue.delayStep;
+    return null;
+  }
+
   Map<String, dynamic> _preset() => {
     'query': query.text,
     'amount': amount.text,
-    'delay': _delayMs.toString(),
+    'delay': delay.text,
     'startPage': supportsStart ? start.text : '1',
     'sourceNames': [source.name, ...additional],
     'quality': quality,
@@ -154,7 +167,8 @@ class _SnatcherPageState extends State<SnatcherPage> {
       presetName = row['name'] as String;
       query.text = data['query'] as String? ?? '';
       amount.text = data['amount']?.toString() ?? '100';
-      delay.text = ((double.tryParse(data['delay']?.toString() ?? '') ?? 1000).clamp(1000, 3600000) / 1000).toString();
+      final savedDelay = num.tryParse(data['delay']?.toString() ?? '');
+      delay.text = _steppedDelay(savedDelay != null && savedDelay.isFinite ? savedDelay.ceil() : 1000).toString();
       start.text = data['startPage']?.toString() ?? '1';
       quality = data['quality'] == 'Sample' ? 'Sample' : 'Original';
       overwrite = data['overwrite'] == true;
@@ -164,7 +178,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
         ..addAll(names.skip(1));
       _missingSource = match == null;
       if (match != null) source = match;
-      error = _missingSource ? downloadText('missingPresetSource') : '';
+      error = _missingSource ? context.loc.downloadQueue.missingPresetSource : '';
     });
     unawaited(_load());
   }
@@ -189,7 +203,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
       }
       await _load();
     } catch (_) {
-      if (mounted) setState(() => error = downloadText('presetError'));
+      if (mounted) setState(() => error = context.loc.downloadQueue.presetError);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -216,7 +230,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
       }
       await _load();
     } catch (_) {
-      if (mounted) setState(() => error = downloadText('presetError'));
+      if (mounted) setState(() => error = context.loc.downloadQueue.presetError);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -224,23 +238,17 @@ class _SnatcherPageState extends State<SnatcherPage> {
 
   bool _validate() {
     if (_missingSource || !SettingsHandler.instance.booruList.any((s) => s.name == source.name)) {
-      setState(() => error = downloadText('sourceRequired'));
+      setState(() => error = context.loc.downloadQueue.sourceRequired);
       return false;
     }
     if (_missingAdditional.isNotEmpty) {
       _options.expand();
-      setState(() => error = downloadText('missingPresetSource'));
+      setState(() => error = context.loc.downloadQueue.missingPresetSource);
       return false;
     }
     final first = int.tryParse(start.text);
     final count = int.tryParse(amount.text);
-    final seconds = double.tryParse(delay.text);
-    final validOptions =
-        (!supportsStart || first != null && first > 0) &&
-        seconds != null &&
-        seconds.isFinite &&
-        seconds >= 1 &&
-        seconds <= 3600;
+    final validOptions = (!supportsStart || first != null && first > 0) && _delayError(delay.text) == null;
     if (!validOptions) _options.expand();
     return (_form.currentState?.validate() ?? false) && count != null && count > 0 && validOptions;
   }
@@ -253,25 +261,26 @@ class _SnatcherPageState extends State<SnatcherPage> {
     });
     try {
       if (!await setPermissions()) {
-        if (mounted) setState(() => error = downloadText('storageRequired'));
+        if (mounted) setState(() => error = context.loc.downloadQueue.storageRequired);
         return;
       }
       await handler.searchSnatch(
         query.text.trim(),
         amount.text,
-        _delayMs,
+        int.parse(delay.text),
         source,
+        useBatchDelay: _delayEdited,
         sources: [source, ..._additionalSources],
         startPage: supportsStart ? int.parse(start.text) : 1,
         quality: quality,
         overwrite: overwrite,
       );
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(downloadText('batchAdded'))));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.loc.downloadQueue.batchAdded)));
         Navigator.of(context).pop();
       }
     } catch (_) {
-      if (mounted) setState(() => error = downloadText('batchError'));
+      if (mounted) setState(() => error = context.loc.downloadQueue.batchError);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -280,7 +289,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
   Widget _number(
     TextEditingController controller,
     String label, {
-    bool seconds = false,
+    bool isDelay = false,
     String Function()? resetText,
     ValueChanged<String>? onChanged,
   }) => SettingsTextInput(
@@ -292,30 +301,23 @@ class _SnatcherPageState extends State<SnatcherPage> {
     resetText: resetText ?? () => '1',
     numberButtons: true,
     alwaysShowNumberButtons: true,
-    numberMin: 1,
-    numberMax: seconds ? 3600 : 2147483647,
+    numberMin: isDelay ? _delayStep.toDouble() : 1,
+    numberStep: isDelay ? _delayStep.toDouble() : 1,
+    snapToStep: isDelay,
+    numberMax: isDelay ? _maxDelay.toDouble() : 2147483647,
     onChanged: onChanged,
-    inputType: TextInputType.numberWithOptions(decimal: seconds),
-    inputFormatters: [
-      if (seconds) FilteringTextInputFormatter.allow(RegExp('[0-9.]')) else FilteringTextInputFormatter.digitsOnly,
-    ],
-    validator: (text) {
-      final value = seconds ? double.tryParse(text ?? '') : int.tryParse(text ?? '');
-      if (value == null || !value.isFinite || value < 1) return downloadText('positiveNumber');
-      if (seconds && value > 3600) return downloadText('delayMaximum');
-      return null;
-    },
+    onReset: isDelay
+        ? () => setState(() {
+            delay.text = _defaultDelay;
+            _delayEdited = false;
+          })
+        : null,
+    inputType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    validator: isDelay
+        ? _delayError
+        : (text) => (int.tryParse(text ?? '') ?? 0) < 1 ? context.loc.downloadQueue.positiveNumber : null,
   );
-  String get _destinationName {
-    if (destination.isEmpty) return downloadText('loading');
-    if (Platform.isIOS) return downloadText('filesAndPhotos');
-    if (destination.startsWith('content://')) {
-      final segment = Uri.tryParse(destination)?.pathSegments.lastOrNull ?? '';
-      return segment.contains(':') ? segment.substring(segment.indexOf(':') + 1) : segment;
-    }
-    return p.basename(p.normalize(destination));
-  }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: SettingsAppBar(
@@ -323,7 +325,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
       actions: [
         PopupMenuButton<String>(
           enabled: !busy,
-          tooltip: downloadText('presets'),
+          tooltip: context.loc.downloadQueue.presets,
           icon: const Icon(Icons.bookmarks_outlined),
           onSelected: _presetAction,
           itemBuilder: (_) => [
@@ -334,10 +336,15 @@ class _SnatcherPageState extends State<SnatcherPage> {
                 child: Text(preset['name'] as String),
               ),
             if (presets.isNotEmpty) const PopupMenuDivider(),
-            PopupMenuItem(value: '_save', child: Text(downloadText(presetId == null ? 'savePreset' : 'updatePreset'))),
+            PopupMenuItem(
+              value: '_save',
+              child: Text(
+                presetId == null ? context.loc.downloadQueue.savePreset : context.loc.downloadQueue.updatePreset,
+              ),
+            ),
             if (presetId != null) ...[
-              PopupMenuItem(value: '_new', child: Text(downloadText('saveAsPreset'))),
-              PopupMenuItem(value: '_delete', child: Text(downloadText('deletePreset'))),
+              PopupMenuItem(value: '_new', child: Text(context.loc.downloadQueue.saveAsPreset)),
+              PopupMenuItem(value: '_delete', child: Text(context.loc.downloadQueue.deletePreset)),
             ],
           ],
         ),
@@ -396,7 +403,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: _number(
                   amount,
-                  downloadText('postCount'),
+                  context.loc.downloadQueue.postCount,
                   resetText: () => SX.limit.valueForBooru(source.name).toString(),
                   onChanged: (_) => _amountEdited = true,
                 ),
@@ -404,9 +411,10 @@ class _SnatcherPageState extends State<SnatcherPage> {
               ExpansionTile(
                 controller: _options,
                 maintainState: true,
-                title: Text(downloadText('options')),
+                title: Text(context.loc.downloadQueue.options),
                 subtitle: Text(
-                  '${downloadText(quality.toLowerCase())} · ${downloadText(overwrite ? 'replace' : 'skipExisting')}',
+                  '${quality == 'Sample' ? context.loc.downloadQueue.sample : context.loc.downloadQueue.original} · '
+                  '${overwrite ? context.loc.downloadQueue.replace : context.loc.downloadQueue.skipExisting}',
                 ),
                 children: [
                   Padding(
@@ -415,12 +423,12 @@ class _SnatcherPageState extends State<SnatcherPage> {
                       key: ValueKey(quality),
                       initialValue: quality,
                       decoration: InputDecoration(
-                        labelText: downloadText('quality'),
+                        labelText: context.loc.downloadQueue.quality,
                         border: const OutlineInputBorder(),
                       ),
                       items: [
-                        DropdownMenuItem(value: 'Original', child: Text(downloadText('original'))),
-                        DropdownMenuItem(value: 'Sample', child: Text(downloadText('sample'))),
+                        DropdownMenuItem(value: 'Original', child: Text(context.loc.downloadQueue.original)),
+                        DropdownMenuItem(value: 'Sample', child: Text(context.loc.downloadQueue.sample)),
                       ],
                       onChanged: (value) => setState(() {
                         quality = value ?? 'Original';
@@ -429,7 +437,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
                     ),
                   ),
                   SwitchListTile(
-                    title: Text(downloadText('replace')),
+                    title: Text(context.loc.downloadQueue.replace),
                     value: overwrite,
                     onChanged: (value) => setState(() => overwrite = value),
                   ),
@@ -438,13 +446,12 @@ class _SnatcherPageState extends State<SnatcherPage> {
                     child: Column(
                       spacing: 12,
                       children: [
-                        if (supportsStart) _number(start, downloadText('startingPage')),
+                        if (supportsStart) _number(start, context.loc.downloadQueue.startingPage),
                         _number(
                           delay,
-                          downloadText('delaySeconds'),
-                          seconds: true,
-                          resetText: () =>
-                              (SX.snatchCooldown.valueForBooru(source.name).clamp(1000, 3600000) / 1000).toString(),
+                          context.loc.snatcher.delayInMs,
+                          isDelay: true,
+                          resetText: () => _defaultDelay,
                           onChanged: (_) => _delayEdited = true,
                         ),
                       ],
@@ -456,7 +463,10 @@ class _SnatcherPageState extends State<SnatcherPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(downloadText('additionalSources'), style: Theme.of(context).textTheme.labelLarge),
+                          Text(
+                            context.loc.downloadQueue.additionalSources,
+                            style: Theme.of(context).textTheme.labelLarge,
+                          ),
                           const SizedBox(height: 8),
                           Wrap(
                             spacing: 6,
@@ -466,7 +476,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
                                 InputChip(
                                   avatar: const Icon(Icons.error_outline, size: 18),
                                   label: Text(name),
-                                  tooltip: downloadText('missingPresetSource'),
+                                  tooltip: context.loc.downloadQueue.missingPresetSource,
                                   onDeleted: () => setState(() {
                                     additional.remove(name);
                                     error = '';
@@ -476,6 +486,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
                                 (s) => s.name != source.name,
                               ))
                                 FilterChip(
+                                  avatar: BooruFavicon(candidate, size: 18),
                                   label: Text(candidate.name ?? ''),
                                   selected: additional.contains(candidate.name),
                                   onSelected: (selected) => setState(() {
@@ -496,16 +507,8 @@ class _SnatcherPageState extends State<SnatcherPage> {
               ),
               ListTile(
                 leading: const Icon(Icons.folder_outlined),
-                title: Text(_destinationName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(downloadText('destination')),
-                onTap: () => showDialog<void>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(downloadText('destination')),
-                    content: SelectableText(destination),
-                    actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(downloadText('close')))],
-                  ),
-                ),
+                title: Text(context.loc.downloadQueue.destination),
+                subtitle: SelectionArea(child: StorageFolderText(destination, photos: Platform.isIOS)),
               ),
             ],
           ),
@@ -531,7 +534,7 @@ class _SnatcherPageState extends State<SnatcherPage> {
                 icon: busy
                     ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.add),
-                label: Text(downloadText(busy ? 'adding' : 'addToQueue')),
+                label: Text(busy ? context.loc.downloadQueue.adding : context.loc.downloadQueue.addToQueue),
               ),
             ),
           ],

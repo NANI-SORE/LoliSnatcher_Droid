@@ -1,12 +1,14 @@
 import Flutter
 import Photos
+import QuickLook
 import UIKit
 import UserNotifications
 import UniformTypeIdentifiers
 
 @main
-@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate, QLPreviewControllerDataSource {
   private var servicesChannel: FlutterMethodChannel?
+  private var downloadPreview: NSURL?
   private var backupDirectoryResult: FlutterResult?
   private let backupDirectoryBookmarkKey = "backupDirectoryBookmark"
 
@@ -130,6 +132,25 @@ import UniformTypeIdentifiers
           result(identifier)
         }
       }
+    case "openDownload":
+      guard let arguments = call.arguments as? [String: Any],
+            let path = arguments["path"] as? String,
+            FileManager.default.isReadableFile(atPath: path),
+            let presenter = activePresenter, !presenter.isBeingDismissed,
+            !(presenter is QLPreviewController) else {
+        result(false)
+        return
+      }
+      let file = URL(fileURLWithPath: path) as NSURL
+      guard QLPreviewController.canPreview(file) else {
+        result(false)
+        return
+      }
+      downloadPreview = file
+      let viewer = QLPreviewController()
+      viewer.dataSource = self
+      presenter.present(viewer, animated: true)
+      result(true)
     case "shareText":
       guard let arguments = call.arguments as? [String: Any], let text = arguments["text"] as? String else {
         result(FlutterError(code: "bad_args", message: "Missing text", details: nil))
@@ -153,18 +174,31 @@ import UniformTypeIdentifiers
     }
   }
 
-  private func presentShareSheet(items: [Any], result: @escaping FlutterResult) {
+  func numberOfPreviewItems(in controller: QLPreviewController) -> Int {
+    downloadPreview == nil ? 0 : 1
+  }
+
+  func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
+    downloadPreview!
+  }
+
+  private var activePresenter: UIViewController? {
     guard var presenter = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene })
       .filter({ $0.activationState == .foregroundActive })
       .flatMap({ $0.windows })
       .first(where: { $0.isKeyWindow })?.rootViewController
-    else {
-      result(FlutterError(code: "no_presenter", message: "No active window", details: nil))
-      return
-    }
+    else { return nil }
     while let presented = presenter.presentedViewController {
       presenter = presented
+    }
+    return presenter
+  }
+
+  private func presentShareSheet(items: [Any], result: @escaping FlutterResult) {
+    guard let presenter = activePresenter else {
+      result(FlutterError(code: "no_presenter", message: "No active window", details: nil))
+      return
     }
     guard !(presenter is UIActivityViewController), !presenter.isBeingDismissed else {
       result(FlutterError(code: "share_busy", message: "A share sheet is already open", details: nil))

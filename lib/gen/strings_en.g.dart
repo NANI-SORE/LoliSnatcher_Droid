@@ -2245,14 +2245,124 @@ class Translations$downloadQueue$en {
 
   // Translations
 
+  /// en: 'Internal storage'
+  String get internalStorage => TranslationOverrides.string(_root.$meta, 'downloadQueue.internalStorage', {}) ?? 'Internal storage';
+
+  /// en: 'External storage'
+  String get externalStorage => TranslationOverrides.string(_root.$meta, 'downloadQueue.externalStorage', {}) ?? 'External storage';
+
+  /// en: 'Selected folder'
+  String get selectedFolder => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectedFolder', {}) ?? 'Selected folder';
+
+  /// en: 'Documents'
+  String get documents => TranslationOverrides.string(_root.$meta, 'downloadQueue.documents', {}) ?? 'Documents';
+
+  /// en: 'Copy filename'
+  String get copyFilename => TranslationOverrides.string(_root.$meta, 'downloadQueue.copyFilename', {}) ?? 'Copy filename';
+
+  /// en: 'Open file'
+  String get openFile => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFile', {}) ?? 'Open file';
+
+  /// en: 'Open folder'
+  String get openFolder => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolder', {}) ?? 'Open folder';
+
+  /// en: 'Couldn’t open the file. Check that it still exists and a compatible viewer is installed'
+  String get openFileError =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.openFileError', {}) ??
+      'Couldn’t open the file. Check that it still exists and a compatible viewer is installed';
+
+  /// en: 'Couldn’t open the folder. Check storage access or try another file manager'
+  String get openFolderError =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolderError', {}) ??
+      'Couldn’t open the folder. Check storage access or try another file manager';
+
+  /// en: 'Last updated'
+  String get lastUpdated => TranslationOverrides.string(_root.$meta, 'downloadQueue.lastUpdated', {}) ?? 'Last updated';
+
+  /// en: 'This download is no longer in the queue or history'
+  String get fileMissing =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.fileMissing', {}) ?? 'This download is no longer in the queue or history';
+
+  /// en: 'Cancel download'
+  String get cancelDownload => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelDownload', {}) ?? 'Cancel download';
+
+  /// en: 'Download delay'
+  String get delay => TranslationOverrides.string(_root.$meta, 'downloadQueue.delay', {}) ?? 'Download delay';
+
+  /// en: '${ms: int} ms'
+  String delayValue({required int ms}) => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayValue', {'ms': ms}) ?? '${ms} ms';
+
+  /// en: 'JSON metadata'
+  String get metadata => TranslationOverrides.string(_root.$meta, 'downloadQueue.metadata', {}) ?? 'JSON metadata';
+
   /// en: 'Error code'
   String get errorCode => TranslationOverrides.string(_root.$meta, 'downloadQueue.errorCode', {}) ?? 'Error code';
 
-  /// en: 'Downloading in another batch'
-  String get otherActiveBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.otherActiveBatch', {}) ?? 'Downloading in another batch';
+  /// en: 'Queue & history'
+  String get queueAndHistory => TranslationOverrides.string(_root.$meta, 'downloadQueue.queueAndHistory', {}) ?? 'Queue & history';
 
-  /// en: 'Follow active downloads'
-  String get followActive => TranslationOverrides.string(_root.$meta, 'downloadQueue.followActive', {}) ?? 'Follow active downloads';
+  /// en: 'Queue'
+  String get queue => TranslationOverrides.string(_root.$meta, 'downloadQueue.queue', {}) ?? 'Queue';
+
+  /// en: 'History'
+  String get history => TranslationOverrides.string(_root.$meta, 'downloadQueue.history', {}) ?? 'History';
+
+  /// en: 'Saved files'
+  String get savedFiles => TranslationOverrides.string(_root.$meta, 'downloadQueue.savedFiles', {}) ?? 'Saved files';
+
+  /// en: 'No active downloads'
+  String get emptyQueue => TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyQueue', {}) ?? 'No active downloads';
+
+  /// en: 'Select posts or open Snatcher to download by tags'
+  String get emptyHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHint', {}) ?? 'Select posts or open Snatcher to download by tags';
+
+  /// en: 'Finished and cancelled batches will appear here'
+  String get emptyHistory =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHistory', {}) ?? 'Finished and cancelled batches will appear here';
+
+  /// en: 'Batch details'
+  String get batchDetails => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchDetails', {}) ?? 'Batch details';
+
+  /// en: 'This batch is no longer in the queue or history'
+  String get batchMissing =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.batchMissing', {}) ?? 'This batch is no longer in the queue or history';
+
+  /// en: 'Remove from history'
+  String get clearBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatch', {}) ?? 'Remove from history';
+
+  /// en: 'Only finished and cancelled batches will be removed from history. Saved files will stay on your device'
+  String get clearHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.clearHint', {}) ??
+      'Only finished and cancelled batches will be removed from history. Saved files will stay on your device';
+
+  /// en: 'Remove this batch from history? Saved files will stay on your device'
+  String get clearBatchHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatchHint', {}) ??
+      'Remove this batch from history? Saved files will stay on your device';
+
+  /// en: 'Stop unfinished downloads in this batch? Saved files will stay on your device'
+  String get cancelHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelHint', {}) ??
+      'Stop unfinished downloads in this batch? Saved files will stay on your device';
+
+  /// en: 'Stop all unfinished downloads? Saved files will stay on your device'
+  String get cancelAllHint =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAllHint', {}) ??
+      'Stop all unfinished downloads? Saved files will stay on your device';
+
+  /// en: 'Finished ${count: int} of ${total: int}'
+  String batchProgress({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.batchProgress', {'count': count, 'total': total}) ?? 'Finished ${count} of ${total}';
+
+  /// en: 'No downloads match this filter'
+  String get noMatches => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatches', {}) ?? 'No downloads match this filter';
+
+  /// en: 'Show all'
+  String get showAll => TranslationOverrides.string(_root.$meta, 'downloadQueue.showAll', {}) ?? 'Show all';
+
+  /// en: 'Unfinished shares'
+  String get shareIssues => TranslationOverrides.string(_root.$meta, 'downloadQueue.shareIssues', {}) ?? 'Unfinished shares';
 
   /// en: 'Queued'
   String get queued => TranslationOverrides.string(_root.$meta, 'downloadQueue.queued', {}) ?? 'Queued';
@@ -2299,9 +2409,9 @@ class Translations$downloadQueue$en {
   /// en: 'Photos access required'
   String get photosPermission => TranslationOverrides.string(_root.$meta, 'downloadQueue.photosPermission', {}) ?? 'Photos access required';
 
-  /// en: 'Check Photos before exporting again.'
+  /// en: 'Check Photos before exporting again'
   String get photosAmbiguous =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Check Photos before exporting again.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Check Photos before exporting again';
 
   /// en: 'Storage unavailable'
   String get storage => TranslationOverrides.string(_root.$meta, 'downloadQueue.storage', {}) ?? 'Storage unavailable';
@@ -2328,9 +2438,9 @@ class Translations$downloadQueue$en {
   /// en: 'Site cooldown'
   String get siteCooldown => TranslationOverrides.string(_root.$meta, 'downloadQueue.siteCooldown', {}) ?? 'Site cooldown';
 
-  /// en: 'Check the saved file before retrying.'
+  /// en: 'Check the saved file before retrying'
   String get publicationAmbiguous =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Check the saved file before retrying.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Check the saved file before retrying';
 
   /// en: 'Source blocked by content settings'
   String get sourceRestricted =>
@@ -2339,15 +2449,15 @@ class Translations$downloadQueue$en {
   /// en: 'Download failed'
   String get unknownError => TranslationOverrides.string(_root.$meta, 'downloadQueue.unknownError', {}) ?? 'Download failed';
 
-  /// en: 'Settings changed. Retry to continue.'
+  /// en: 'Settings changed. Retry to continue'
   String get configurationChanged =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Settings changed. Retry to continue.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Settings changed. Retry to continue';
 
   /// en: 'Could not load downloads'
   String get readError => TranslationOverrides.string(_root.$meta, 'downloadQueue.readError', {}) ?? 'Could not load downloads';
 
-  /// en: 'Action failed. Try again.'
-  String get actionError => TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Action failed. Try again.';
+  /// en: 'Action failed. Try again'
+  String get actionError => TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Action failed. Try again';
 
   /// en: 'Download actions'
   String get actions => TranslationOverrides.string(_root.$meta, 'downloadQueue.actions', {}) ?? 'Download actions';
@@ -2376,10 +2486,10 @@ class Translations$downloadQueue$en {
   /// en: 'Export to Photos again?'
   String get photosRetryTitle => TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryTitle', {}) ?? 'Export to Photos again?';
 
-  /// en: 'Check Photos first. If the earlier export succeeded, this can create a duplicate.'
+  /// en: 'Check Photos first. If the earlier export succeeded, this can create a duplicate'
   String get photosRetryWarning =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryWarning', {}) ??
-      'Check Photos first. If the earlier export succeeded, this can create a duplicate.';
+      'Check Photos first. If the earlier export succeeded, this can create a duplicate';
 
   /// en: 'Export again'
   String get exportAgain => TranslationOverrides.string(_root.$meta, 'downloadQueue.exportAgain', {}) ?? 'Export again';
@@ -2390,9 +2500,9 @@ class Translations$downloadQueue$en {
   /// en: 'Resume required'
   String get resumeRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeRequired', {}) ?? 'Resume required';
 
-  /// en: 'The system stopped downloads. Your queue is saved.'
+  /// en: 'The system stopped downloads. Your queue is saved'
   String get systemStopped =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'The system stopped downloads. Your queue is saved.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'The system stopped downloads. Your queue is saved';
 
   /// en: 'No downloads yet'
   String get empty => TranslationOverrides.string(_root.$meta, 'downloadQueue.empty', {}) ?? 'No downloads yet';
@@ -2430,26 +2540,25 @@ class Translations$downloadQueue$en {
   /// en: 'Could not load settings'
   String get settingsError => TranslationOverrides.string(_root.$meta, 'downloadQueue.settingsError', {}) ?? 'Could not load settings';
 
-  /// en: 'Select a source for this preset.'
+  /// en: 'Select a source for this preset'
   String get missingPresetSource =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Select a source for this preset.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Select a source for this preset';
 
-  /// en: 'Enter a preset name.'
-  String get presetNameRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Enter a preset name.';
+  /// en: 'Enter a preset name'
+  String get presetNameRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Enter a preset name';
 
   /// en: 'Could not save preset'
   String get presetError => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetError', {}) ?? 'Could not save preset';
 
-  /// en: 'Enter a positive amount and starting page, and a non-negative delay.'
+  /// en: 'Check the post count, starting page and download delay'
   String get invalidForm =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ??
-      'Enter a positive amount and starting page, and a non-negative delay.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ?? 'Check the post count, starting page and download delay';
 
   /// en: 'Select a source'
   String get sourceRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRequired', {}) ?? 'Select a source';
 
-  /// en: 'Storage access is required.'
-  String get storageRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Storage access is required.';
+  /// en: 'Storage access is required'
+  String get storageRequired => TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Storage access is required';
 
   /// en: 'Could not add downloads'
   String get batchError => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchError', {}) ?? 'Could not add downloads';
@@ -2457,16 +2566,15 @@ class Translations$downloadQueue$en {
   /// en: 'More sources'
   String get additionalSources => TranslationOverrides.string(_root.$meta, 'downloadQueue.additionalSources', {}) ?? 'More sources';
 
-  /// en: 'Eligible distinct posts. Existing files count as skipped; no replacement searching.'
+  /// en: 'Existing files count toward the total, even when skipped'
   String get amountHint =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ??
-      'Eligible distinct posts. Existing files count as skipped; no replacement searching.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ?? 'Existing files count toward the total, even when skipped';
 
   /// en: 'Starting page'
   String get startingPage => TranslationOverrides.string(_root.$meta, 'downloadQueue.startingPage', {}) ?? 'Starting page';
 
-  /// en: 'Pages start at 1.'
-  String get pageHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Pages start at 1.';
+  /// en: 'Pages start at 1'
+  String get pageHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Pages start at 1';
 
   /// en: 'Destination'
   String get destination => TranslationOverrides.string(_root.$meta, 'downloadQueue.destination', {}) ?? 'Destination';
@@ -2486,15 +2594,15 @@ class Translations$downloadQueue$en {
   /// en: 'Replace existing files'
   String get replace => TranslationOverrides.string(_root.$meta, 'downloadQueue.replace', {}) ?? 'Replace existing files';
 
-  /// en: 'Off: report existing files as skipped.'
-  String get skipHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Off: report existing files as skipped.';
+  /// en: 'Off: report existing files as skipped'
+  String get skipHint => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Off: report existing files as skipped';
 
   /// en: 'Advanced'
   String get advanced => TranslationOverrides.string(_root.$meta, 'downloadQueue.advanced', {}) ?? 'Advanced';
 
-  /// en: 'A minimum of 1 second and stricter source limits always apply.'
+  /// en: 'Use 100 ms steps. The site may require a longer wait'
   String get delayHint =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ?? 'A minimum of 1 second and stricter source limits always apply.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ?? 'Use 100 ms steps. The site may require a longer wait';
 
   /// en: 'Saved presets'
   String get presets => TranslationOverrides.string(_root.$meta, 'downloadQueue.presets', {}) ?? 'Saved presets';
@@ -2514,30 +2622,45 @@ class Translations$downloadQueue$en {
   /// en: 'Delete preset'
   String get deletePreset => TranslationOverrides.string(_root.$meta, 'downloadQueue.deletePreset', {}) ?? 'Delete preset';
 
-  /// en: 'The queue is saved on this device. Downloads continue when the system allows it. If discovery is suspended, already prepared files can continue; reopen the app to finish finding files.'
+  /// en: 'Your queue is saved on this device. If the system pauses a search, reopen the app to finish finding files'
   String get durabilityHint =>
       TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ??
-      'The queue is saved on this device. Downloads continue when the system allows it. If discovery is suspended, already prepared files can continue; reopen the app to finish finding files.';
+      'Your queue is saved on this device. If the system pauses a search, reopen the app to finish finding files';
 
-  /// en: 'Could not save the download queue. Check storage access.'
+  /// en: 'Could not save the download queue. Check storage access'
   String get enqueueError =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ?? 'Could not save the download queue. Check storage access.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ?? 'Could not save the download queue. Check storage access';
 
-  /// en: 'Added {count} items to downloads'
-  String get added => TranslationOverrides.string(_root.$meta, 'downloadQueue.added', {}) ?? 'Added {count} items to downloads';
+  /// en: '(one) {Added ${count} item to downloads} (other) {Added ${count} items to downloads}'
+  String added({required num count}) =>
+      TranslationOverrides.plural(_root.$meta, 'downloadQueue.added', {'count': count}) ??
+      (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('en'))(
+        count,
+        one: 'Added ${count} item to downloads',
+        other: 'Added ${count} items to downloads',
+      );
 
-  /// en: 'Page {page}'
-  String get page => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {}) ?? 'Page {page}';
+  /// en: 'Page ${page: int}'
+  String page({required int page}) => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {'page': page}) ?? 'Page ${page}';
 
-  /// en: '{selected} / {requested} posts · {files} files'
-  String get selected => TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {}) ?? '{selected} / {requested} posts · {files} files';
+  /// en: '${selected: int} / ${requested: int} posts · ${files: int} files'
+  String selected({required int selected, required int requested, required int files}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {'selected': selected, 'requested': requested, 'files': files}) ??
+      '${selected} / ${requested} posts · ${files} files';
 
-  /// en: '{saved} saved · {skipped} skipped · {failed} need attention'
-  String get counts =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {}) ?? '{saved} saved · {skipped} skipped · {failed} need attention';
+  /// en: '${saved: int} saved · ${skipped: int} skipped · ${failed: int} need attention'
+  String counts({required int saved, required int skipped, required int failed}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {'saved': saved, 'skipped': skipped, 'failed': failed}) ??
+      '${saved} saved · ${skipped} skipped · ${failed} need attention';
 
-  /// en: 'Search finished: {count} posts found.'
-  String get exhausted => TranslationOverrides.string(_root.$meta, 'downloadQueue.exhausted', {}) ?? 'Search finished: {count} posts found.';
+  /// en: '(one) {Search finished. Found ${count} post} (other) {Search finished. Found ${count} posts}'
+  String exhausted({required num count}) =>
+      TranslationOverrides.plural(_root.$meta, 'downloadQueue.exhausted', {'count': count}) ??
+      (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('en'))(
+        count,
+        one: 'Search finished. Found ${count} post',
+        other: 'Search finished. Found ${count} posts',
+      );
 
   /// en: 'Retry'
   String get retryItem => TranslationOverrides.string(_root.$meta, 'downloadQueue.retryItem', {}) ?? 'Retry';
@@ -2563,21 +2686,24 @@ class Translations$downloadQueue$en {
   /// en: 'Note'
   String get notice => TranslationOverrides.string(_root.$meta, 'downloadQueue.notice', {}) ?? 'Note';
 
-  /// en: 'The storage provider changed the filename.'
+  /// en: 'The storage provider changed the filename'
   String get providerRenamed =>
-      TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'The storage provider changed the filename.';
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'The storage provider changed the filename';
 
-  /// en: '{time} left'
-  String get timeLeft => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {}) ?? '{time} left';
+  /// en: '${time: String} left'
+  String timeLeft({required String time}) => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {'time': time}) ?? '${time} left';
 
-  /// en: '{count} / {total} found'
-  String get foundCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {}) ?? '{count} / {total} found';
+  /// en: '${count: int} / ${total: int} found'
+  String foundCount({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {'count': count, 'total': total}) ?? '${count} / ${total} found';
 
-  /// en: '{count} / {total}'
-  String get doneCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {}) ?? '{count} / {total}';
+  /// en: '${count: int} / ${total: int}'
+  String doneCount({required int count, required int total}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {'count': count, 'total': total}) ?? '${count} / ${total}';
 
-  /// en: '{count} need attention'
-  String get failedCount => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {}) ?? '{count} need attention';
+  /// en: '${count: int} need attention'
+  String failedCount({required int count}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {'count': count}) ?? '${count} need attention';
 
   /// en: 'Cancel batch'
   String get cancelBatch => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelBatch', {}) ?? 'Cancel batch';
@@ -2591,8 +2717,9 @@ class Translations$downloadQueue$en {
   /// en: 'No items'
   String get noMatchingItems => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatchingItems', {}) ?? 'No items';
 
-  /// en: 'Download {count} selected'
-  String get downloadSelected => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {}) ?? 'Download {count} selected';
+  /// en: 'Download ${count: int} selected'
+  String downloadSelected({required int count}) =>
+      TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {'count': count}) ?? 'Download ${count} selected';
 
   /// en: 'Selection actions'
   String get selectionActions => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectionActions', {}) ?? 'Selection actions';
@@ -2606,14 +2733,14 @@ class Translations$downloadQueue$en {
   /// en: 'Skip existing'
   String get skipExisting => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipExisting', {}) ?? 'Skip existing';
 
-  /// en: 'Delay (seconds)'
-  String get delaySeconds => TranslationOverrides.string(_root.$meta, 'downloadQueue.delaySeconds', {}) ?? 'Delay (seconds)';
+  /// en: 'Use 100 ms steps, starting at 100 ms'
+  String get delayStep => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayStep', {}) ?? 'Use 100 ms steps, starting at 100 ms';
 
   /// en: 'Enter 1 or more'
   String get positiveNumber => TranslationOverrides.string(_root.$meta, 'downloadQueue.positiveNumber', {}) ?? 'Enter 1 or more';
 
-  /// en: 'Maximum 3600 seconds'
-  String get delayMaximum => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Maximum 3600 seconds';
+  /// en: 'Maximum 3,600,000 ms (1 hour)'
+  String get delayMaximum => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Maximum 3,600,000 ms (1 hour)';
 
   /// en: 'Files & Photos'
   String get filesAndPhotos => TranslationOverrides.string(_root.$meta, 'downloadQueue.filesAndPhotos', {}) ?? 'Files & Photos';
@@ -10724,10 +10851,61 @@ extension on Translations {
           'tagType.species' => TranslationOverrides.string(_root.$meta, 'tagType.species', {}) ?? 'Species',
           'tagType.lore' => TranslationOverrides.string(_root.$meta, 'tagType.lore', {}) ?? 'Lore',
           'tagType.none' => TranslationOverrides.string(_root.$meta, 'tagType.none', {}) ?? 'None/General',
+          'downloadQueue.internalStorage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.internalStorage', {}) ?? 'Internal storage',
+          'downloadQueue.externalStorage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.externalStorage', {}) ?? 'External storage',
+          'downloadQueue.selectedFolder' => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectedFolder', {}) ?? 'Selected folder',
+          'downloadQueue.documents' => TranslationOverrides.string(_root.$meta, 'downloadQueue.documents', {}) ?? 'Documents',
+          'downloadQueue.copyFilename' => TranslationOverrides.string(_root.$meta, 'downloadQueue.copyFilename', {}) ?? 'Copy filename',
+          'downloadQueue.openFile' => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFile', {}) ?? 'Open file',
+          'downloadQueue.openFolder' => TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolder', {}) ?? 'Open folder',
+          'downloadQueue.openFileError' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.openFileError', {}) ??
+                'Couldn’t open the file. Check that it still exists and a compatible viewer is installed',
+          'downloadQueue.openFolderError' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.openFolderError', {}) ??
+                'Couldn’t open the folder. Check storage access or try another file manager',
+          'downloadQueue.lastUpdated' => TranslationOverrides.string(_root.$meta, 'downloadQueue.lastUpdated', {}) ?? 'Last updated',
+          'downloadQueue.fileMissing' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.fileMissing', {}) ?? 'This download is no longer in the queue or history',
+          'downloadQueue.cancelDownload' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelDownload', {}) ?? 'Cancel download',
+          'downloadQueue.delay' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delay', {}) ?? 'Download delay',
+          'downloadQueue.delayValue' => ({
+            required int ms,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayValue', {'ms': ms}) ?? '${ms} ms',
+          'downloadQueue.metadata' => TranslationOverrides.string(_root.$meta, 'downloadQueue.metadata', {}) ?? 'JSON metadata',
           'downloadQueue.errorCode' => TranslationOverrides.string(_root.$meta, 'downloadQueue.errorCode', {}) ?? 'Error code',
-          'downloadQueue.otherActiveBatch' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.otherActiveBatch', {}) ?? 'Downloading in another batch',
-          'downloadQueue.followActive' => TranslationOverrides.string(_root.$meta, 'downloadQueue.followActive', {}) ?? 'Follow active downloads',
+          'downloadQueue.queueAndHistory' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queueAndHistory', {}) ?? 'Queue & history',
+          'downloadQueue.queue' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queue', {}) ?? 'Queue',
+          'downloadQueue.history' => TranslationOverrides.string(_root.$meta, 'downloadQueue.history', {}) ?? 'History',
+          'downloadQueue.savedFiles' => TranslationOverrides.string(_root.$meta, 'downloadQueue.savedFiles', {}) ?? 'Saved files',
+          'downloadQueue.emptyQueue' => TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyQueue', {}) ?? 'No active downloads',
+          'downloadQueue.emptyHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHint', {}) ?? 'Select posts or open Snatcher to download by tags',
+          'downloadQueue.emptyHistory' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.emptyHistory', {}) ?? 'Finished and cancelled batches will appear here',
+          'downloadQueue.batchDetails' => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchDetails', {}) ?? 'Batch details',
+          'downloadQueue.batchMissing' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.batchMissing', {}) ?? 'This batch is no longer in the queue or history',
+          'downloadQueue.clearBatch' => TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatch', {}) ?? 'Remove from history',
+          'downloadQueue.clearHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.clearHint', {}) ??
+                'Only finished and cancelled batches will be removed from history. Saved files will stay on your device',
+          'downloadQueue.clearBatchHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.clearBatchHint', {}) ??
+                'Remove this batch from history? Saved files will stay on your device',
+          'downloadQueue.cancelHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelHint', {}) ??
+                'Stop unfinished downloads in this batch? Saved files will stay on your device',
+          'downloadQueue.cancelAllHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAllHint', {}) ??
+                'Stop all unfinished downloads? Saved files will stay on your device',
+          'downloadQueue.batchProgress' =>
+            ({required int count, required int total}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.batchProgress', {'count': count, 'total': total}) ??
+                'Finished ${count} of ${total}',
+          'downloadQueue.noMatches' => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatches', {}) ?? 'No downloads match this filter',
+          'downloadQueue.showAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.showAll', {}) ?? 'Show all',
+          'downloadQueue.shareIssues' => TranslationOverrides.string(_root.$meta, 'downloadQueue.shareIssues', {}) ?? 'Unfinished shares',
           'downloadQueue.queued' => TranslationOverrides.string(_root.$meta, 'downloadQueue.queued', {}) ?? 'Queued',
           'downloadQueue.prepared' => TranslationOverrides.string(_root.$meta, 'downloadQueue.prepared', {}) ?? 'Queued',
           'downloadQueue.discovering' => TranslationOverrides.string(_root.$meta, 'downloadQueue.discovering', {}) ?? 'Finding files',
@@ -10745,7 +10923,7 @@ extension on Translations {
           'downloadQueue.photosPermission' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosPermission', {}) ?? 'Photos access required',
           'downloadQueue.photosAmbiguous' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Check Photos before exporting again.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.photosAmbiguous', {}) ?? 'Check Photos before exporting again',
           'downloadQueue.storage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.storage', {}) ?? 'Storage unavailable',
           'downloadQueue.network' => TranslationOverrides.string(_root.$meta, 'downloadQueue.network', {}) ?? 'Waiting for network',
           'downloadQueue.foregroundOnly' => TranslationOverrides.string(_root.$meta, 'downloadQueue.foregroundOnly', {}) ?? 'Keep the app open',
@@ -10758,14 +10936,14 @@ extension on Translations {
             TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidContent', {}) ?? 'File verification failed',
           'downloadQueue.siteCooldown' => TranslationOverrides.string(_root.$meta, 'downloadQueue.siteCooldown', {}) ?? 'Site cooldown',
           'downloadQueue.publicationAmbiguous' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Check the saved file before retrying.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.publicationAmbiguous', {}) ?? 'Check the saved file before retrying',
           'downloadQueue.sourceRestricted' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRestricted', {}) ?? 'Source blocked by content settings',
           'downloadQueue.unknownError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.unknownError', {}) ?? 'Download failed',
           'downloadQueue.configurationChanged' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Settings changed. Retry to continue.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.configurationChanged', {}) ?? 'Settings changed. Retry to continue',
           'downloadQueue.readError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.readError', {}) ?? 'Could not load downloads',
-          'downloadQueue.actionError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Action failed. Try again.',
+          'downloadQueue.actionError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.actionError', {}) ?? 'Action failed. Try again',
           'downloadQueue.actions' => TranslationOverrides.string(_root.$meta, 'downloadQueue.actions', {}) ?? 'Download actions',
           'downloadQueue.pause' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pause', {}) ?? 'Pause',
           'downloadQueue.resume' => TranslationOverrides.string(_root.$meta, 'downloadQueue.resume', {}) ?? 'Resume',
@@ -10778,12 +10956,12 @@ extension on Translations {
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryTitle', {}) ?? 'Export to Photos again?',
           'downloadQueue.photosRetryWarning' =>
             TranslationOverrides.string(_root.$meta, 'downloadQueue.photosRetryWarning', {}) ??
-                'Check Photos first. If the earlier export succeeded, this can create a duplicate.',
+                'Check Photos first. If the earlier export succeeded, this can create a duplicate',
           'downloadQueue.exportAgain' => TranslationOverrides.string(_root.$meta, 'downloadQueue.exportAgain', {}) ?? 'Export again',
           'downloadQueue.allBatches' => TranslationOverrides.string(_root.$meta, 'downloadQueue.allBatches', {}) ?? 'All downloads',
           'downloadQueue.resumeRequired' => TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeRequired', {}) ?? 'Resume required',
           'downloadQueue.systemStopped' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'The system stopped downloads. Your queue is saved.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.systemStopped', {}) ?? 'The system stopped downloads. Your queue is saved',
           'downloadQueue.empty' => TranslationOverrides.string(_root.$meta, 'downloadQueue.empty', {}) ?? 'No downloads yet',
           'downloadQueue.downloads' => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloads', {}) ?? 'Downloads',
           'downloadQueue.allItems' => TranslationOverrides.string(_root.$meta, 'downloadQueue.allItems', {}) ?? 'All',
@@ -10797,23 +10975,21 @@ extension on Translations {
           'downloadQueue.clearHistory' => TranslationOverrides.string(_root.$meta, 'downloadQueue.clearHistory', {}) ?? 'Clear finished',
           'downloadQueue.settingsError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.settingsError', {}) ?? 'Could not load settings',
           'downloadQueue.missingPresetSource' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Select a source for this preset.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.missingPresetSource', {}) ?? 'Select a source for this preset',
           'downloadQueue.presetNameRequired' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Enter a preset name.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.presetNameRequired', {}) ?? 'Enter a preset name',
           'downloadQueue.presetError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetError', {}) ?? 'Could not save preset',
           'downloadQueue.invalidForm' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ??
-                'Enter a positive amount and starting page, and a non-negative delay.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.invalidForm', {}) ?? 'Check the post count, starting page and download delay',
           'downloadQueue.sourceRequired' => TranslationOverrides.string(_root.$meta, 'downloadQueue.sourceRequired', {}) ?? 'Select a source',
           'downloadQueue.storageRequired' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Storage access is required.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.storageRequired', {}) ?? 'Storage access is required',
           'downloadQueue.batchError' => TranslationOverrides.string(_root.$meta, 'downloadQueue.batchError', {}) ?? 'Could not add downloads',
           'downloadQueue.additionalSources' => TranslationOverrides.string(_root.$meta, 'downloadQueue.additionalSources', {}) ?? 'More sources',
           'downloadQueue.amountHint' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ??
-                'Eligible distinct posts. Existing files count as skipped; no replacement searching.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.amountHint', {}) ?? 'Existing files count toward the total, even when skipped',
           'downloadQueue.startingPage' => TranslationOverrides.string(_root.$meta, 'downloadQueue.startingPage', {}) ?? 'Starting page',
-          'downloadQueue.pageHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Pages start at 1.',
+          'downloadQueue.pageHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.pageHint', {}) ?? 'Pages start at 1',
           'downloadQueue.destination' => TranslationOverrides.string(_root.$meta, 'downloadQueue.destination', {}) ?? 'Destination',
           'downloadQueue.loading' => TranslationOverrides.string(_root.$meta, 'downloadQueue.loading', {}) ?? 'Loading…',
           'downloadQueue.quality' => TranslationOverrides.string(_root.$meta, 'downloadQueue.quality', {}) ?? 'Quality',
@@ -10821,28 +10997,48 @@ extension on Translations {
           'downloadQueue.sample' => TranslationOverrides.string(_root.$meta, 'downloadQueue.sample', {}) ?? 'Sample',
           'downloadQueue.replace' => TranslationOverrides.string(_root.$meta, 'downloadQueue.replace', {}) ?? 'Replace existing files',
           'downloadQueue.skipHint' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Off: report existing files as skipped.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.skipHint', {}) ?? 'Off: report existing files as skipped',
           'downloadQueue.advanced' => TranslationOverrides.string(_root.$meta, 'downloadQueue.advanced', {}) ?? 'Advanced',
           'downloadQueue.delayHint' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ??
-                'A minimum of 1 second and stricter source limits always apply.',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayHint', {}) ?? 'Use 100 ms steps. The site may require a longer wait',
           'downloadQueue.presets' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presets', {}) ?? 'Saved presets',
           'downloadQueue.choosePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.choosePreset', {}) ?? 'Choose a preset',
           'downloadQueue.presetName' => TranslationOverrides.string(_root.$meta, 'downloadQueue.presetName', {}) ?? 'Preset name',
           'downloadQueue.savePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.savePreset', {}) ?? 'Save preset',
           'downloadQueue.newPreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.newPreset', {}) ?? 'New preset',
           'downloadQueue.deletePreset' => TranslationOverrides.string(_root.$meta, 'downloadQueue.deletePreset', {}) ?? 'Delete preset',
-          'downloadQueue.durabilityHint' => TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ?? 'The queue is saved on this device. Downloads continue when the system allows it. If discovery is suspended, already prepared files can continue; reopen the app to finish finding files.',
+          'downloadQueue.durabilityHint' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.durabilityHint', {}) ??
+                'Your queue is saved on this device. If the system pauses a search, reopen the app to finish finding files',
           'downloadQueue.enqueueError' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ?? 'Could not save the download queue. Check storage access.',
-          'downloadQueue.added' => TranslationOverrides.string(_root.$meta, 'downloadQueue.added', {}) ?? 'Added {count} items to downloads',
-          'downloadQueue.page' => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {}) ?? 'Page {page}',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.enqueueError', {}) ?? 'Could not save the download queue. Check storage access',
+          'downloadQueue.added' =>
+            ({required num count}) =>
+                TranslationOverrides.plural(_root.$meta, 'downloadQueue.added', {'count': count}) ??
+                (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('en'))(
+                  count,
+                  one: 'Added ${count} item to downloads',
+                  other: 'Added ${count} items to downloads',
+                ),
+          'downloadQueue.page' => ({
+            required int page,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.page', {'page': page}) ?? 'Page ${page}',
           'downloadQueue.selected' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {}) ?? '{selected} / {requested} posts · {files} files',
+            ({required int selected, required int requested, required int files}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.selected', {'selected': selected, 'requested': requested, 'files': files}) ??
+                '${selected} / ${requested} posts · ${files} files',
           'downloadQueue.counts' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {}) ?? '{saved} saved · {skipped} skipped · {failed} need attention',
+            ({required int saved, required int skipped, required int failed}) =>
+                TranslationOverrides.string(_root.$meta, 'downloadQueue.counts', {'saved': saved, 'skipped': skipped, 'failed': failed}) ??
+                '${saved} saved · ${skipped} skipped · ${failed} need attention',
           'downloadQueue.exhausted' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.exhausted', {}) ?? 'Search finished: {count} posts found.',
+            ({required num count}) =>
+                TranslationOverrides.plural(_root.$meta, 'downloadQueue.exhausted', {'count': count}) ??
+                (_root.$meta.cardinalResolver ?? LocalizationPluralRules.cardinal('en'))(
+                  count,
+                  one: 'Search finished. Found ${count} post',
+                  other: 'Search finished. Found ${count} posts',
+                ),
           'downloadQueue.retryItem' => TranslationOverrides.string(_root.$meta, 'downloadQueue.retryItem', {}) ?? 'Retry',
           'downloadQueue.retrying' => TranslationOverrides.string(_root.$meta, 'downloadQueue.retrying', {}) ?? 'Retrying',
           'downloadQueue.timeout' => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeout', {}) ?? 'Connection timed out',
@@ -10852,24 +11048,37 @@ extension on Translations {
           'downloadQueue.attempts' => TranslationOverrides.string(_root.$meta, 'downloadQueue.attempts', {}) ?? 'Attempts',
           'downloadQueue.notice' => TranslationOverrides.string(_root.$meta, 'downloadQueue.notice', {}) ?? 'Note',
           'downloadQueue.providerRenamed' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'The storage provider changed the filename.',
-          'downloadQueue.timeLeft' => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {}) ?? '{time} left',
-          'downloadQueue.foundCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {}) ?? '{count} / {total} found',
-          'downloadQueue.doneCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {}) ?? '{count} / {total}',
-          'downloadQueue.failedCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {}) ?? '{count} need attention',
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.providerRenamed', {}) ?? 'The storage provider changed the filename',
+          'downloadQueue.timeLeft' => ({
+            required String time,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.timeLeft', {'time': time}) ?? '${time} left',
+          'downloadQueue.foundCount' => ({
+            required int count,
+            required int total,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.foundCount', {'count': count, 'total': total}) ?? '${count} / ${total} found',
+          'downloadQueue.doneCount' => ({
+            required int count,
+            required int total,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.doneCount', {'count': count, 'total': total}) ?? '${count} / ${total}',
+          'downloadQueue.failedCount' => ({
+            required int count,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.failedCount', {'count': count}) ?? '${count} need attention',
           'downloadQueue.cancelBatch' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelBatch', {}) ?? 'Cancel batch',
           'downloadQueue.cancelAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.cancelAll', {}) ?? 'Cancel all',
           'downloadQueue.resumeAll' => TranslationOverrides.string(_root.$meta, 'downloadQueue.resumeAll', {}) ?? 'Resume all',
           'downloadQueue.noMatchingItems' => TranslationOverrides.string(_root.$meta, 'downloadQueue.noMatchingItems', {}) ?? 'No items',
-          'downloadQueue.downloadSelected' =>
-            TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {}) ?? 'Download {count} selected',
+          'downloadQueue.downloadSelected' => ({
+            required int count,
+          }) => TranslationOverrides.string(_root.$meta, 'downloadQueue.downloadSelected', {'count': count}) ?? 'Download ${count} selected',
           'downloadQueue.selectionActions' => TranslationOverrides.string(_root.$meta, 'downloadQueue.selectionActions', {}) ?? 'Selection actions',
           'downloadQueue.postCount' => TranslationOverrides.string(_root.$meta, 'downloadQueue.postCount', {}) ?? 'Number of posts',
           'downloadQueue.options' => TranslationOverrides.string(_root.$meta, 'downloadQueue.options', {}) ?? 'Options',
           'downloadQueue.skipExisting' => TranslationOverrides.string(_root.$meta, 'downloadQueue.skipExisting', {}) ?? 'Skip existing',
-          'downloadQueue.delaySeconds' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delaySeconds', {}) ?? 'Delay (seconds)',
+          'downloadQueue.delayStep' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayStep', {}) ?? 'Use 100 ms steps, starting at 100 ms',
           'downloadQueue.positiveNumber' => TranslationOverrides.string(_root.$meta, 'downloadQueue.positiveNumber', {}) ?? 'Enter 1 or more',
-          'downloadQueue.delayMaximum' => TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Maximum 3600 seconds',
+          'downloadQueue.delayMaximum' =>
+            TranslationOverrides.string(_root.$meta, 'downloadQueue.delayMaximum', {}) ?? 'Maximum 3,600,000 ms (1 hour)',
           'downloadQueue.filesAndPhotos' => TranslationOverrides.string(_root.$meta, 'downloadQueue.filesAndPhotos', {}) ?? 'Files & Photos',
           'downloadQueue.save' => TranslationOverrides.string(_root.$meta, 'downloadQueue.save', {}) ?? 'Save',
           'downloadQueue.close' => TranslationOverrides.string(_root.$meta, 'downloadQueue.close', {}) ?? 'Close',

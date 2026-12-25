@@ -10,6 +10,7 @@ import 'package:lolisnatcher/src/handlers/service_handler.dart';
 import 'package:lolisnatcher/src/handlers/settings_handler.dart';
 import 'package:lolisnatcher/src/widgets/common/cancel_button.dart';
 import 'package:lolisnatcher/src/widgets/common/flash_elements.dart';
+import 'package:lolisnatcher/src/widgets/common/storage_folder_text.dart';
 
 // TODO expand to have more control over permissions
 // TODO handle denied permissions with a dialog blocking further action, check everywhere getPerms is used
@@ -60,6 +61,7 @@ Future<bool> showStorageNeedsUpdateDialog() async {
     builder: (context) {
       return AlertDialog(
         title: Text(context.loc.permissions.noAccessToCustomStorageDirectory),
+        scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,7 +72,10 @@ Future<bool> showStorageNeedsUpdateDialog() async {
             if (extPath.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: Text(context.loc.permissions.currentPath(path: extPath)),
+                child: StorageFolderText(
+                  extPath,
+                  format: (folder) => context.loc.permissions.currentPath(path: folder),
+                ),
               ),
             const SizedBox(height: 24),
             ElevatedButton.icon(

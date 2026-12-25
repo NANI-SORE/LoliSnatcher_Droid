@@ -87,6 +87,7 @@ class DownloadNetwork {
     required this.gate,
     required this.site,
     this.cooldown = 1000,
+    this.useBatchDelay = false,
     this.sourceName = '',
   });
   final DownloadConfiguration configuration;
@@ -94,6 +95,7 @@ class DownloadNetwork {
   final String site;
   final String sourceName;
   final int cooldown;
+  final bool useBatchDelay;
   static const _leaseKey = 'downloadLease';
 
   Dio client() {
@@ -143,7 +145,11 @@ class DownloadNetwork {
             options.extra[_leaseKey] = await gate.acquire(
               site,
               options.uri.host,
-              RateLimitPolicy(cooldownMs: max(cooldown, currentCooldown)).delayMs,
+              RateLimitPolicy.forDownload(
+                cooldownMs: cooldown,
+                sourceCooldownMs: currentCooldown,
+                useBatchDelay: useBatchDelay,
+              ).delayMs,
               options.cancelToken,
             );
             handler.next(options);
