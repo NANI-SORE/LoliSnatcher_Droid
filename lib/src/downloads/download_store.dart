@@ -52,7 +52,8 @@ class DownloadStore {
         version: 1,
         onConfigure: (db) async {
           await db.execute('PRAGMA foreign_keys = ON');
-          await db.execute('PRAGMA busy_timeout = 5000');
+          // Setting busy_timeout returns a row, which sqflite's execute rejects on iOS.
+          await db.rawQuery('PRAGMA busy_timeout = 5000');
         },
         onCreate: (db, version) async {
           await db.execute('''
