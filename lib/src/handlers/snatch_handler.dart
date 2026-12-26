@@ -821,6 +821,8 @@ class SnatchHandler with WidgetsBindingObserver {
 
   Future<void> finishRestore() async {
     _restoring = false;
+    // Restore cleanup also runs if opening the download store failed during pause.
+    if (_store == null) return;
     await _capture();
     await refresh();
   }
